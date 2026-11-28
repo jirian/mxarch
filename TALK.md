@@ -21,7 +21,7 @@ by 3 to 4% either way. So flattening is not equivalent to MX9, and an
 unspecified rounding choice decides the outcome.
 
 [Result 2] The overhead Avant-Garde removes is real: on an H100, software
-scaling makes MX9 GEMMs 2x slower in decode and 4x in prefill.
+scaling makes MX9 GEMMs 1.9x slower in decode and 4x in prefill.
 
 [Result 3] We also built a lossless alternative in RTL: apply the
 microexponent after the multipliers. Placed and routed in 45 nm, it keeps
@@ -57,9 +57,9 @@ INT8 throughput and costs 13 to 22% of tensor-core area, under 1% of an SM.
    pairs use the finer exponent, so the bit is lost in most pairs. On the MoE
    model the loss sits in attention and the LM head, not in the experts.
 
-5. **Result 2 (45 s).** Software scaling: MX9 is 2.1x INT8 in decode and 4x in
-   prefill. Decode does not hide it behind memory: a better INT8 kernel widens
-   the gap, because scaling is bound by instruction issue. We checked whether
+5. **Result 2 (45 s).** Software scaling: MX9 is 1.9x INT8 in decode and 4x in
+   prefill. Decode does not hide it behind memory: our INT8 kernel is within
+   14% of cuBLASLt, while MX9 is bound by instruction issue. We checked whether
    the paper's k16 INT8 baseline explains our 2x larger MX9 overhead; it
    doesn't, k16 INT8 is only 0-2% slower.
 
@@ -91,11 +91,24 @@ tokens, so contamination shifts absolute perplexity, not the flattened vs
 non-flattened difference.
 
 **Why is your MX9 overhead twice the paper's?**
-Our 4x is measured wall-clock time; the paper's 1.93x is modelled with
+Only in prefill; in decode we measure 1.93x, the paper's number (a
+coincidence: theirs is a harmonic mean over other workloads). Our 4x is
+measured wall-clock time; the paper's 1.93x is modelled with
 Accel-Sim and instruction counts. We tested the obvious baseline difference
 (k16 vs k32 INT8 instructions): it changes INT8 by only 0-2%. The overhead is
 the CUDA-core scaling work: MX9 runs 8.2x the instructions of INT8 and halves
 occupancy.
+
+**Your INT8 prefill kernel is slow. Does that not inflate the ratio?**
+Yes, it limits what the prefill ratio means: cuBLASLt INT8 is 5x faster there
+because it uses Hopper's warpgroup MMA, which our mma.sync kernels cannot. So
+4x is the cost of scaling within mma.sync kernels. Decode has no such caveat:
+both kernels are memory bound and ours is within 14% of cuBLASLt.
+
+**Did you check for L2 caching?**
+Yes. Our first measurements reused the same buffers, and a Qwen3-8B weight
+matrix fits in the 60 MB L2; that made INT8 decode up to 41% faster and the
+MX9 ratio 2.14x. Rotating over 256 MB of copies gives 1.93x.
 
 **Why 45 nm and open-source tools?**
 FreePDK45 is the node the paper used, so our overheads are comparable to its

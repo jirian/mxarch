@@ -178,11 +178,33 @@ Transformer adds two cycles per warp for multi-level formats (paper, section
 most Avant-Garde's. Decode GEMMs, which are memory-bound (H2), hide such
 latency entirely.
 
-## 3. Performance (H2, from the status report)
+## 3. Performance (H2)
 
-Software-scaled MX GEMMs vs plain INT8 on H100: prefill 1.67x (MXINT8) and
-3.96x (MX9); decode (tuned) 1.26x and 2.14x. Scaling overhead is
-instruction-issue bound, not memory bound.
+**Cold-L2 rerun, `accelsim-trace-5110082` (`perf/mxgemm5.cu`).** Each launch
+reads a different operand copy (rotation over >= 256 MB, L2 60 MB), median of
+9 trials x 20 launches, clock steady at 1980 MHz. Sum over the four Qwen3-8B
+linear layers, time relative to our INT8 kernel:
+
+| | INT8 | INT8-k16 | MXINT8 | MX9 | cuBLASLt INT8 |
+|---|---:|---:|---:|---:|---:|
+| Decode M=16 | 127.0 us | 1.00x | 1.16x | 1.93x | 0.91x |
+| Prefill M=4096 | 5.31 ms | 1.02x | 1.67x | 3.99x | 0.20x |
+
+The status report's warm-L2 timing (same buffers back to back) made INT8
+decode up to 41% faster (QKV 13.9 vs 19.7 us) and gave 2.14x / 1.26x for
+decode; prefill is unaffected. MX9 is 1.8-2.2x INT8 for every M <= 128.
+Decode: our INT8 at 47-74% of 2.29 TB/s, cuBLASLt 54-80% (6-14% faster),
+MX9 29-43% (issue bound). Prefill: cuBLASLt reaches 1.34-1.56 POPS vs our
+0.28-0.34, above the mma.sync k32 ceiling (1.38 POPS), i.e. it uses wgmma;
+the prefill ratio compares two mma.sync kernels.
+
+Microbenchmarks (`ubench2`, same job): IMMA.16832 24 cycles, 0.646
+instr/cycle/SM (1.38 POPS); IMMA.16816 16 cycles, 0.975 instr/cycle/SM
+(1.04 POPS, 75% of the k32 MAC rate). A tensor-bound kernel would pay up to
+1.33x for the k16 shape.
+
+Status-report numbers (warm L2): prefill 1.67x (MXINT8) and 3.96x (MX9);
+decode (tuned) 1.26x and 2.14x.
 
 **N1 (rejected), `mxgemm-k16-5009676`, `perf/timing_k16.txt`.** NVIDIA's
 immaTensorCoreGemm sample compiles to IMMA.16816 only (4,106 k16, no k32).
