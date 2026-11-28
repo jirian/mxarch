@@ -1,17 +1,17 @@
 #!/bin/bash
 #SBATCH --account=cs471
 #SBATCH --job-name=ag-accelsim-sim
-#SBATCH --partition=mig12gb
-#SBATCH --gres=gpu:nvidia_h100_1g.12gb:1
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=90G
-#SBATCH --time=12:00:00
+#SBATCH --partition=l40s
+#SBATCH --gres=gpu:nvidia_l40s:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=44G
+#SBATCH --time=16:00:00
 #SBATCH --output=/work/cs-471/mixedprecisionarchitects/avant-garde/runs/slurm-%x-%j.out
 
-# Accel-Sim trace-driven simulation (CPU only; the MIG slice is just the cheapest
-# allocation unit). RUNS is a file with one simulation per line:
+# Accel-Sim trace-driven simulation (CPU only; the GPU is unused, one L40S is the smallest
+# allocation with 8 cores; MIG slices allow only 2). RUNS is a file with one simulation per line:
 #   <name> <path to kernelslist.g> [extra accel-sim options...]
-# Each run writes <OUT>/<name>.log; up to 16 run in parallel.
+# Each run writes <OUT>/<name>.log; one per allocated core in parallel.
 set -uo pipefail
 RUNS=${RUNS:?set RUNS=<runs file>}
 BASE=/work/cs-471/mixedprecisionarchitects/avant-garde
@@ -34,5 +34,5 @@ run() {
         "$(grep -E '^gpu_tot_sim_cycle' "$OUT/$name.log" | tail -1 | awk '{print $3}')"
 }
 export -f run
-grep -v '^#' "$RUNS" | grep -v '^$' | xargs -P 16 -L 1 bash -c 'run "$@"' _
+grep -v '^#' "$RUNS" | grep -v '^$' | xargs -P ${SLURM_CPUS_PER_TASK:-8} -L 1 bash -c 'run "$@"' _
 printf 'Results: %s\n' "$OUT"
