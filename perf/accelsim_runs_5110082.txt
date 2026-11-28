@@ -1,0 +1,28 @@
+# name  kernelslist  extra options. stock = shipped SM90_H100 tensor timing (12,4);
+# cal = measured (ubench2, job 5110082): IMMA.16832 24 cycles, 0.646/cycle/SM -> II 6 per sub-core;
+# IMMA.16816 16 cycles, 0.975/cycle/SM -> II 4. INT8/MXINT8 use k32 only, MX9/INT8-k16 k16 only.
+# spt1/ag2: INT8-k16 stream (hardware-scaled MX9) with +1 / +2 cycles MMA latency.
+qkv16-m0-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m0/traces/kernelslist.g
+qkv16-m0-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m0/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6
+qkv16-m1-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m1/traces/kernelslist.g
+qkv16-m1-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m1/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6
+qkv16-m2-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m2/traces/kernelslist.g
+qkv16-m2-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m2/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+qkv16-m3-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m3/traces/kernelslist.g
+qkv16-m3-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+qkv16-spt1 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 17,4 -trace_opcode_latency_initiation_tensor 17,4
+qkv16-ag2 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 18,4 -trace_opcode_latency_initiation_tensor 18,4
+o128-m0-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m0/traces/kernelslist.g
+o128-m0-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m0/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6
+o128-m1-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m1/traces/kernelslist.g
+o128-m1-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m1/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6
+o128-m2-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m2/traces/kernelslist.g
+o128-m2-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m2/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+o128-m3-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m3/traces/kernelslist.g
+o128-m3-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+o128-spt1 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 17,4 -trace_opcode_latency_initiation_tensor 17,4
+o128-ag2 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o128-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 18,4 -trace_opcode_latency_initiation_tensor 18,4
+o1024-m0-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o1024-m0/traces/kernelslist.g
+o1024-m0-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o1024-m0/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6
+o1024-m1-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o1024-m1/traces/kernelslist.g
+o1024-m1-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/o1024-m1/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 24,6 -trace_opcode_latency_initiation_tensor 24,6

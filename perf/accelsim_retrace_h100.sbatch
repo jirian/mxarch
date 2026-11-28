@@ -1,0 +1,45 @@
+#!/bin/bash
+#SBATCH --account=cs471
+#SBATCH --job-name=ag-accelsim-retrace
+#SBATCH --partition=h100
+#SBATCH --gres=gpu:nvidia_h100:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=44G
+#SBATCH --time=03:30:00
+#SBATCH --output=/work/cs-471/mixedprecisionarchitects/avant-garde/runs/slurm-%x-%j.out
+
+# Benchmarking methodology, GPU part:
+#  1. ubench2: instruction latency/throughput incl. IMMA.16816 (k16), to calibrate
+#     Accel-Sim's tensor unit (SM90_H100 ships 12-cycle latency, same for k16/k32).
+#  2. mxgemm5: the mxgemm4 kernels timed with a cold L2 (rotating copies > 256 MB),
+#     median/min/max over trials, plus a cuBLASLt INT8 reference.
+#  3. Accel-Sim NVBit traces of INT8 / MXINT8 / MX9 / INT8K16 on three Qwen3-8B shapes
+#     (decode qkv M=16, o M=128, prefill o M=1024) for simulator validation.
+# Retrace of the prefill shape for MX9 (2) and INT8-k16 (3); job 5110082 hit its time
+# limit while tracing o1024-m2 (MXINT8 at this shape alone took 26 min, 1.3 GB).
+set -uo pipefail
+BASE=/work/cs-471/mixedprecisionarchitects/avant-garde
+A=$BASE/accelsim
+DIR=$BASE/perf/mxgemm
+OUT=$BASE/runs/accelsim-trace-${SLURM_JOB_ID}
+mkdir -p "$OUT/traces"
+set +u; source "$A/env.sh"; set -u  # setup_environment.sh reads unset variables
+cp "$DIR/mxgemm5.cu" "$DIR/ubench2.cu" "$0" "$OUT/" 2>/dev/null
+nvidia-smi --query-gpu=name,driver_version,clocks.sm,clocks.max.sm,clocks.mem,power.limit,temperature.gpu --format=csv | tee "$OUT/gpu.csv"
+
+cd "$DIR"
+TRACER=$A/accel-sim-framework/util/tracer_nvbit/tracer_tool
+for spec in "o1024 1024 4096 4096"; do
+    set -- $spec
+    for mode in 2 3; do
+        name=$1-m$mode
+        mkdir -p "$OUT/traces/$name"
+        ( export TRACES_FOLDER="$OUT/traces/$name" CUDA_INJECTION64_PATH=$TRACER/tracer_tool.so
+          LD_PRELOAD=$TRACER/tracer_tool.so ./mxgemm5 --trace $mode $2 $3 $4 ) > "$OUT/traces/$name.log" 2>&1
+        echo "$name trace exit $?"; tail -1 "$OUT/traces/$name.log"
+        TD=$(dirname "$(find "$OUT/traces/$name" -name 'kernelslist*' | head -1)")
+        $TRACER/traces-processing/post-traces-processing "$TD" -j 8 > "$OUT/traces/$name.post.log" 2>&1
+        echo "$name post exit $?"; du -sh "$OUT/traces/$name"
+    done
+done
+printf 'Results: %s\n' "$OUT"
