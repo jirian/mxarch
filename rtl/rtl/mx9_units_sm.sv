@@ -99,3 +99,34 @@ module dp_lateshift_sm (
       sum = sum + {{4{term[17*k+16]}}, term[17*k +: 17]};
   end
 endmodule
+
+// (c') Pair-sum late shift on sign-magnitude codes: sign each 7x7 product,
+// add the pair, shift the pair sum by 2 - mu_a - mu_b (see dp_pairshift).
+module dp_pairshift_sm (
+  input  wire [15:0]     sa, sb,
+  input  wire [16*7-1:0] ma, mb,
+  input  wire [7:0]      mua, mub,
+  output reg  [20:0]     sum
+);
+  wire [8*18-1:0] term;
+  genvar j;
+  generate
+    for (j = 0; j < 8; j = j + 1) begin : g_pair
+      wire [13:0] p0 = ma[14*j +: 7]     * mb[14*j +: 7];
+      wire [13:0] p1 = ma[14*j + 7 +: 7] * mb[14*j + 7 +: 7];
+      wire [14:0] t0 = (sa[2*j]     ^ sb[2*j])     ? -{1'b0, p0} : {1'b0, p0};
+      wire [14:0] t1 = (sa[2*j + 1] ^ sb[2*j + 1]) ? -{1'b0, p1} : {1'b0, p1};
+      wire [15:0] ps = {t0[14], t0} + {t1[14], t1};
+      wire [1:0]  fine = {mua[j], mub[j]};
+      assign term[18*j +: 18] = (fine == 2'b00) ? {ps, 2'b00}
+                              : (fine == 2'b11) ? {{2{ps[15]}}, ps}
+                              :                   {ps[15], ps, 1'b0};
+    end
+  endgenerate
+  integer k;
+  always @* begin
+    sum = 0;
+    for (k = 0; k < 8; k = k + 1)
+      sum = sum + {{3{term[18*k+17]}}, term[18*k +: 18]};
+  end
+endmodule

@@ -62,6 +62,13 @@ module tb_power;
 `elsif DUT_reg_dp_lateshift
   wire [20:0] out;  localparam integer OUTW = 21;  localparam integer GOLD = 37;
   reg_dp_lateshift dut (.clk(clk), .qa_in(qa), .qb_in(qb), .mua_in(mua), .mub_in(mub), .sum_out(out));
+`elsif DUT_reg_dp_pairshift
+  wire [20:0] out;  localparam integer OUTW = 21;  localparam integer GOLD = 37;
+  reg_dp_pairshift dut (.clk(clk), .qa_in(qa), .qb_in(qb), .mua_in(mua), .mub_in(mub), .sum_out(out));
+`elsif DUT_reg_dp_pairshift_sm
+  wire [20:0] out;  localparam integer OUTW = 21;  localparam integer GOLD = 37;
+  reg_dp_pairshift_sm dut (.clk(clk), .sa_in(sa), .sb_in(sb), .ma_in(ma), .mb_in(mb),
+                           .mua_in(mua), .mub_in(mub), .sum_out(out));
 `elsif DUT_reg_dp_sm7
   wire [18:0] out;  localparam integer OUTW = 19;  localparam integer GOLD = 34;
   reg_dp_sm7 dut (.clk(clk), .sa_in(sa), .sb_in(sb), .ma_in(fma), .mb_in(fmb), .sum_out(out));

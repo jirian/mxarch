@@ -79,3 +79,18 @@ module reg_ot_wide9 (
     q <= q_in; mu <= mu_in; f_out <= f;
   end
 endmodule
+
+module reg_dp_pairshift (
+  input  wire         clk,
+  input  wire [127:0] qa_in, qb_in,
+  input  wire [7:0]   mua_in, mub_in,
+  output reg  [20:0]  sum_out
+);
+  reg  [127:0] qa, qb;
+  reg  [7:0]   mua, mub;
+  wire [20:0]  sum;
+  dp_pairshift u (.qa(qa), .mua(mua), .qb(qb), .mub(mub), .sum(sum));
+  always @(posedge clk) begin
+    qa <= qa_in; qb <= qb_in; mua <= mua_in; mub <= mub_in; sum_out <= sum;
+  end
+endmodule

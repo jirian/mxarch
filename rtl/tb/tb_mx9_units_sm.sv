@@ -23,6 +23,8 @@ module tb_mx9_units_sm;
   ot_wide9_sm ow_b (.m(mb), .mu(mub), .f(wb));
   dp_sm #(8) dp_b (.sa(sa), .sb(sb), .ma(wa), .mb(wb), .sum(sum_b));
   dp_lateshift_sm dp_c (.sa(sa), .sb(sb), .ma(ma), .mb(mb), .mua(mua), .mub(mub), .sum(sum_c));
+  wire [20:0]     sum_p;
+  dp_pairshift_sm dp_p (.sa(sa), .sb(sb), .ma(ma), .mb(mb), .mua(mua), .mub(mub), .sum(sum_p));
 
   integer fd, n, errors, rc, k, i;
   reg [31:0] h [0:37];
@@ -61,6 +63,7 @@ module tb_mx9_units_sm;
         check({{13{sum_a_e[18]}}, sum_a_e}, {{13{h[36][18]}}, h[36][18:0]}, "a-even");
         check({{11{sum_b[20]}}, sum_b},     {{11{h[37][20]}}, h[37][20:0]}, "b");
         check({{11{sum_c[20]}}, sum_c},     {{11{h[37][20]}}, h[37][20:0]}, "c");
+        check({{11{sum_p[20]}}, sum_p},     {{11{h[37][20]}}, h[37][20:0]}, "c-pair");
         n = n + 1;
       end
     end

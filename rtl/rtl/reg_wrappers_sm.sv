@@ -53,3 +53,14 @@ module reg_ot_wide9_sm (input wire clk, input wire [111:0] m_in, input wire [7:0
     m <= m_in; mu <= mu_in; f_out <= f;
   end
 endmodule
+
+module reg_dp_pairshift_sm (input wire clk, input wire [15:0] sa_in, sb_in,
+                            input wire [111:0] ma_in, mb_in, input wire [7:0] mua_in, mub_in,
+                            output reg [20:0] sum_out);
+  reg [15:0] sa, sb; reg [111:0] ma, mb; reg [7:0] mua, mub; wire [20:0] sum;
+  dp_pairshift_sm u (.sa(sa), .sb(sb), .ma(ma), .mb(mb), .mua(mua), .mub(mub), .sum(sum));
+  always @(posedge clk) begin
+    sa <= sa_in; sb <= sb_in; ma <= ma_in; mb <= mb_in; mua <= mua_in; mub <= mub_in;
+    sum_out <= sum;
+  end
+endmodule

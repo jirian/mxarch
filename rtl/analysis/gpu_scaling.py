@@ -14,6 +14,10 @@ unit meets timing). Assumptions, each stated in the output:
   SM, for 1.4% overall, so 3.9% x TC/SM = 0.2% gives TC/SM ~ 5%.
 - The per-block scaling unit after the adder tree is the same in (a), (b), (c)
   and is not modelled.
+
+(c') is the pair-sum late shift (dp_pairshift, G. Santantonio's SPT datapath):
+the same exact value as (c), shifting each pair's product sum once. Its rows
+appear once its place-and-route and power results are in the input files.
 """
 import csv
 import os
@@ -37,6 +41,8 @@ designs = {
     "(b) 9-bit operands: widen + 9x9 lane": (area["reg_dp_int9"], area["reg_ot_wide9"]),
     "(c) late shift lane, no transformer": (area["reg_dp_lateshift"], 0.0),
 }
+if "reg_dp_pairshift" in area:
+    designs["(c') pair-sum late shift lane, no transformer"] = (area["reg_dp_pairshift"], 0.0)
 base_tc = LANES_PER_TC * lane8
 print(f"Tensor-core lane array (64 x INT8 lane): {base_tc:,.0f} um^2 (Nangate45)")
 print(f"Assumed TC share of SM area: {TC_SHARE_OF_SM:.1%}\n")
@@ -58,7 +64,9 @@ for name, (lane, ot) in {
         "(a) flatten (trunc) + sign-magnitude lane": (sm["reg_dp_sm7"], sm["reg_ot_flat8_sm_trunc"]),
         "(a) flatten (nearest) + sign-magnitude lane": (sm["reg_dp_sm7"], sm["reg_ot_flat8_sm_nearest"]),
         "(b) widen + 8-bit-magnitude lane": (sm["reg_dp_sm8"], sm["reg_ot_wide9_sm"]),
-        "(c) sign-magnitude late shift": (sm["reg_dp_lateshift_sm"], 0.0)}.items():
+        "(c) sign-magnitude late shift": (sm["reg_dp_lateshift_sm"], 0.0),
+        **({"(c') sign-magnitude pair-sum late shift": (sm["reg_dp_pairshift_sm"], 0.0)}
+           if "reg_dp_pairshift_sm" in sm else {})}.items():
     rel = (LANES_PER_TC * lane + OT_PER_TC * ot) / base_tc - 1
     print(f"{name:50s} {rel:+10.1%} {rel * TC_SHARE_OF_SM:+7.2%} of SM")
 
@@ -74,7 +82,8 @@ for name, (lane, ot) in {
         "(a) flatten (trunc) + INT8 lane": (pw["reg_dp_int8"], ot_mw("reg_ot_flat8_trunc")),
         "(a) flatten (nearest) + INT8 lane": (pw["reg_dp_int8"], ot_mw("reg_ot_flat8_nearest")),
         "(b) widen + 9x9 lane": (pw["reg_dp_int9"], ot_mw("reg_ot_wide9")),
-        "(c) late shift": (pw["reg_dp_lateshift"], 0.0)}.items():
+        "(c) late shift": (pw["reg_dp_lateshift"], 0.0),
+        **({"(c') pair-sum late shift": (pw["reg_dp_pairshift"], 0.0)} if "reg_dp_pairshift" in pw else {})}.items():
     total = LANES_PER_TC * lane + OT_PER_TC * ot
     print(f"{name:50s} {total:9.1f} mW {total / base_p - 1:+8.1%}")
 
@@ -83,7 +92,9 @@ for name, (lane, ot) in {
         "(a) flatten (trunc) + sign-magnitude lane": (pw["reg_dp_sm7"], ot_mw("reg_ot_flat8_sm_trunc")),
         "(a) flatten (nearest) + sign-magnitude lane": (pw["reg_dp_sm7"], ot_mw("reg_ot_flat8_sm_nearest")),
         "(b) widen + 8-bit-magnitude lane": (pw["reg_dp_sm8"], ot_mw("reg_ot_wide9_sm")),
-        "(c) sign-magnitude late shift": (pw["reg_dp_lateshift_sm"], 0.0)}.items():
+        "(c) sign-magnitude late shift": (pw["reg_dp_lateshift_sm"], 0.0),
+        **({"(c') sign-magnitude pair-sum late shift": (pw["reg_dp_pairshift_sm"], 0.0)}
+           if "reg_dp_pairshift_sm" in pw else {})}.items():
     total = LANES_PER_TC * lane + OT_PER_TC * ot
     print(f"{name:50s} {total:9.1f} mW {total / base_p - 1:+8.1%}")
 
@@ -96,6 +107,15 @@ for enc, (ca, aa, cp, ap) in {
         "sign-magnitude": (tc_area(sm["reg_dp_lateshift_sm"], 0), tc_area(sm["reg_dp_sm7"], sm["reg_ot_flat8_sm_trunc"]),
                            tc_area(pw["reg_dp_lateshift_sm"], 0), tc_area(pw["reg_dp_sm7"], ot_mw("reg_ot_flat8_sm_trunc")))}.items():
     print(f"  {enc:18s} area {ca / aa - 1:+6.1%}   power {cp / ap - 1:+6.1%}")
+pair = {"two's complement": ("reg_dp_pairshift", area, lane8, "reg_dp_int8", "reg_ot_flat8_trunc", area),
+        "sign-magnitude": ("reg_dp_pairshift_sm", sm, sm.get("reg_dp_sm7"), "reg_dp_sm7", "reg_ot_flat8_sm_trunc", sm)}
+if any(d in tab and d in pw for d, tab, *_ in pair.values()):
+    print("\n(c') pair-sum late shift vs (a) Avant-Garde (trunc), same encoding:")
+    for enc, (d, tab, lane_a, lane_a_name, ot, ot_tab) in pair.items():
+        if d in tab and d in pw:
+            ca, aa = tc_area(tab[d], 0), tc_area(lane_a, ot_tab[ot])
+            cp, ap = tc_area(pw[d], 0), tc_area(pw[lane_a_name], ot_mw(ot))
+            print(f"  {enc:18s} area {ca / aa - 1:+6.1%}   power {cp / ap - 1:+6.1%}")
 
 late = area["reg_dp_lateshift"] / lane8 - 1
 print(f"\n(c) vs (a), our minimal transformer: {(late - OT_PER_TC * area['reg_ot_flat8_trunc'] / base_tc) * TC_SHARE_OF_SM:+.2%} of SM")

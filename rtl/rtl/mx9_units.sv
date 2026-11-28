@@ -108,3 +108,35 @@ module dp_lateshift (
       sum = sum + {{3{term[18*k+17]}}, term[18*k +: 18]};
   end
 endmodule
+
+// (c') Pair-sum late shift (G. Santantonio's SPT datapath): both elements of a
+// pair share mu, so add the pair's two products first and shift their sum
+// once by 2 - mu_a - mu_b. Same value as dp_lateshift with 8 shifters instead
+// of 16, and the adder tree widens only after its first level.
+module dp_pairshift (
+  input  wire [16*8-1:0] qa,
+  input  wire [7:0]      mua,
+  input  wire [16*8-1:0] qb,
+  input  wire [7:0]      mub,
+  output reg  [20:0]     sum
+);
+  wire [8*19-1:0] term;
+  genvar j;
+  generate
+    for (j = 0; j < 8; j = j + 1) begin : g_pair
+      wire signed [15:0] p0 = $signed(qa[16*j +: 8])     * $signed(qb[16*j +: 8]);
+      wire signed [15:0] p1 = $signed(qa[16*j + 8 +: 8]) * $signed(qb[16*j + 8 +: 8]);
+      wire        [16:0] ps = {p0[15], p0} + {p1[15], p1};
+      wire [1:0] fine = {mua[j], mub[j]};
+      assign term[19*j +: 19] = (fine == 2'b00) ? {ps, 2'b00}
+                              : (fine == 2'b11) ? {{2{ps[16]}}, ps}
+                              :                   {ps[16], ps, 1'b0};
+    end
+  endgenerate
+  integer k;
+  always @* begin
+    sum = 0;
+    for (k = 0; k < 8; k = k + 1)
+      sum = sum + {{2{term[19*k+18]}}, term[19*k +: 19]};
+  end
+endmodule
