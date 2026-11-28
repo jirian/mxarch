@@ -19,3 +19,5 @@ reg_ot_wide9_A	2581	2.64e-04	1.73e-03
 reg_ot_wide9_B	2581	2.64e-04	1.74e-03
 reg_ot_wide9_sm_A	2325	2.24e-04	1.53e-03
 reg_ot_wide9_sm_B	2325	2.35e-04	1.55e-03
+reg_dp_pairshift	4753	5.20e-03	7.24e-03
+reg_dp_pairshift_sm	5464	4.85e-03	6.78e-03

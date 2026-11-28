@@ -115,7 +115,11 @@ accumulators at least as precise as FP16.
 
 Designs: (a) Avant-Garde flattening (8-bit, lossy) + INT8 dot product;
 (b) 9-bit flattened operands + 9x9 dot product (lossless); (c) late shift of
-each 8x8 product by 2 - mu_a - mu_b in {0, 1, 2} (lossless).
+each 8x8 product by 2 - mu_a - mu_b in {0, 1, 2} (lossless); (c') pair-sum
+late shift, G. Santantonio's SPT datapath from github.com/Mx-architechts/spt:
+both elements of a pair share mu, so add the pair's products first and shift
+the sum once (8 shifters instead of 16, adder tree widened only after its
+first level; lossless, same value as (c)).
 
 Verification: all units match the emulator's golden values bit for bit on
 60,030 synthetic and 6,656 real Qwen3-8B block pairs (RTL in Verilator and
@@ -135,13 +139,15 @@ Per lane, two's complement, 2.5 ns:
 | INT8 dot product | 8,714 | 4.90 | 2.13 |
 | (b) 9x9 dot product | 10,643 (+22%) | 5.80 (+18%) | 2.27 |
 | (c) late shift | 10,010 (+15%) | 5.78 (+18%) | 2.26 |
+| (c') pair-sum late shift | 9,355 (+7%) | 5.20 (+6%) | 2.02 |
 | (a) flattening, per operand block | 842-863 | 0.43 | 0.40 |
 | (b) widening, per operand block | 449 | 0.26 | 0.27 |
 
 Sign-magnitude (MX9's native element encoding), logic area: lane 7,257
 (-17% vs two's-complement INT8), (b) 9,124, (c) 8,951; truncating flattening
-385 per block (a pure shift). Sign-magnitude power per lane: 3.50 mW (lane),
-4.25 (b), 4.91 (c), truncating flattening 0.21 per block.
+385 per block (a pure shift), (c') 8,639. Sign-magnitude power per lane:
+3.50 mW (lane), 4.25 (b), 4.91 (c), 4.85 (c'), truncating flattening 0.21 per
+block.
 
 Per tensor core (`rtl/analysis/gpu_scaling.py`): 64 lanes (1,024 INT8 MAC/clk)
 and 12 block transformers (an m16n8k32 MMA reads 48 blocks over 4 clocks).
@@ -151,13 +157,35 @@ and 12 block transformers (an m16n8k32 MMA reads 48 blocks over 4 clocks).
 | (a) Avant-Garde, our minimal transformer | +1.9% | +1.7% | +0.10% |
 | (b) 9-bit operands | +23.1% | +19.4% | +1.19% |
 | (c) late shift | +15.1% | +18.0% | +0.77% |
+| (c') pair-sum late shift | +7.3% | +6.1% | +0.38% |
 | (a) Avant-Garde, sign-magnitude | -15.9% | -27.8% | -0.82% |
 | (c) late shift, sign-magnitude | +2.7% | +0.2% | +0.14% |
+| (c') pair-sum late shift, sign-magnitude | -0.9% | -1.0% | -0.04% |
 
-Same-encoding comparison, the fair one: (c) costs +13.0% area and +16.0%
-power over (a) in two's complement, +22.1% and +38.7% in sign-magnitude. The
-"+2.7%" row compares across encodings: a sign-magnitude lossless tensor core
-costs about as much as today's two's-complement INT8 one.
+Same-encoding comparison, the fair one: keeping the bit costs, over (a),
+
+| | two's complement area / power | sign-magnitude area / power |
+|---|---|---|
+| (c) late shift | +13.0% / +16.0% | +22.1% / +38.7% |
+| (c') pair-sum late shift | **+5.4% / +4.4%** | +17.9% / +37.0% |
+
+The pair sum helps little in sign-magnitude because each product still needs
+its own sign before the pair add, and the sign-magnitude (a) lane (7-bit
+magnitudes) is very cheap. The cross-encoding rows show that a sign-magnitude
+lossless tensor core costs about as much as today's two's-complement INT8 one.
+
+(c') results: sweep `ag-orfs-sweep-pair` 5111971 (all 12 runs close timing at
+2.5 ns and above), routed netlists bit-exact on the 6,656 real vectors, power
+via `rtl/power/gate_sim.sh` + OpenSTA; the (c) power recomputed through the same
+path reproduces 5.78 mW exactly.
+
+**Why the spt repository reports parity with Avant-Garde.** Its AG
+reconstruction flattens all 32 operands inside every lane (Yosys: +15.5% over
+the INT8 lane), whereas a tensor core flattens each operand block once and
+broadcasts it (12 transformers per 64 lanes: +1.4%). Against that per-lane AG,
+(c') is 6.7% smaller (Yosys), close to spt's -0.8%; its totals also include a
+shared output register, request ID and exponent adder, which dilute relative
+differences. With shared flattening, keeping the bit costs ~5% (above).
 
 The SM column assumes tensor cores are ~5% of SM area, inferred from the
 paper's 3.9% (tensor core) and 1.4% (overall) figures; the paper's own Operand
@@ -167,9 +195,9 @@ which keeps 8 mu bits per 128-bit block; +12.5% for (b)).
 
 ### Throughput
 
-All three designs keep the INT8 tensor core's issue rate: one 16-element dot
-product per lane per clock. The lossless designs lengthen the lane's critical
-path by 6-7% (2.13 -> 2.26/2.27 ns at the tightest target). In a pipelined
+All designs keep the INT8 tensor core's issue rate: one 16-element dot
+product per lane per clock. (b) and (c) lengthen the lane's critical path by
+6-7% (2.13 -> 2.26/2.27 ns at the tightest target); (c') does not (2.02 ns). In a pipelined
 tensor core this is absorbed by rebalancing or at most one extra pipeline
 stage, i.e. MMA latency rises by at most one cycle (IMMA latency measured at
 24 cycles, so about 4%), with no change in throughput. Avant-Garde's Operand
