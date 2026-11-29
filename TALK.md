@@ -85,6 +85,12 @@ happens to lower perplexity. We don't claim it improves the model: ARC and
 HellaSwag accuracy stay within noise (one metric +1.1 points), which only shows
 it isn't harmful on these tasks.
 
+**MX9 has lower perplexity than FP32. Is MX9 better?**
+No. We checked against native BF16, how Qwen3 is served: BF16 is 0.1% worse
+than FP32, so MX9 is 0.24-0.36% below BF16 as well, yet its ARC and HellaSwag
+accuracy is the same as BF16's. Lower perplexity without better answers is the
+same perplexity-only effect as truncated flattening.
+
 **Is the Wikipedia evaluation text contaminated?**
 Probably, for Qwen3, which is why we also used WikiText-2 (same flip:
 +1.29% vs -0.83%) and task accuracy. Every comparison is paired on identical

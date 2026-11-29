@@ -27,6 +27,7 @@ configuration are kept (see `SLIMMED.txt` there).
 | `qwen3-8k-trunc-5008246` | Qwen3-8B 8k, truncation | Table I |
 | `eval-rounding-5008194` | WikiText-2 perplexity; ARC-Challenge / HellaSwag accuracy (`mc.json`) | Table I, task-accuracy table |
 | `moe-rounding-5008245` | MoE nearest vs trunc; one layer group flattened at a time | Table I, layer-group table |
+| `bf16-ref-5123695` | Qwen3-8B native BF16: Wikipedia and WikiText-2 perplexity, ARC-C / HellaSwag (`emulator/scripts/bf16_compare.py`) | N2 |
 | `moe-policy-5012007` | MoE static policy: experts + router flattened | H1.1 validation |
 | `acc-gpt2-5009655`, `acc-h3-qwen3-5009656` | Accumulator format sensitivity (Figure 8 backend) | accumulator paragraph |
 

@@ -81,8 +81,10 @@ def gpt2(args):
                                               local_files_only=args.offline)
     model = AutoModelForCausalLM.from_pretrained(
         args.model, revision=args.revision, local_files_only=args.offline,
-        attn_implementation="eager", torch_dtype=torch.float32,
+        attn_implementation="eager", torch_dtype=getattr(torch, args.model_dtype),
         device_map=args.device_map).eval()
+    if args.model_dtype != "float32" and set(args.modes) != {"fp32"}:
+        raise ValueError("--model-dtype other than float32 is a native reference: use --modes fp32")
     if args.device_map is None:
         model = model.to(args.device)
     if model.config.model_type not in ("gpt2", "qwen3", "qwen3_moe"):
@@ -128,7 +130,7 @@ def gpt2(args):
     return {"experiment": "gpt2_perplexity", "model": args.model,
             "checkpoint_commit": getattr(model.config, "_commit_hash", None),
             "parameters": sum(p.numel() for p in model.parameters()),
-            "dataset": dataset_info, "runs": runs}
+            "model_dtype": args.model_dtype, "dataset": dataset_info, "runs": runs}
 
 
 def vit(args):
@@ -239,6 +241,8 @@ def parser():
             sub.add_argument("--revision", default="main")
         if name == "gpt2":
             sub.add_argument("--text-file")
+            sub.add_argument("--model-dtype", choices=("float32", "bfloat16"), default="float32",
+                             help="bfloat16: native BF16 reference (with --modes fp32); loss in FP32")
             sub.add_argument("--device-map", help="e.g. auto: spread a large model over GPUs")
             sub.add_argument("--no-weight-cache", action="store_true",
                              help="Re-quantize weights on each use instead of caching them")

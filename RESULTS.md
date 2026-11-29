@@ -34,6 +34,15 @@ non-flattened (hierarchical) MX9, paired bootstrap 95% CI over windows
   9.974 (-0.25%, open question N2); flattened nearest 10.084 (+0.85% vs FP32);
   flattened trunc 9.910 (-0.89% vs FP32). Truncation moves perplexity further
   from FP32, downward: a bias, not higher fidelity.
+- N2, native BF16 reference (`bf16-ref-5123695`, `emulator/scripts/bf16_compare.py`,
+  paired on the same windows / questions; float32 path re-checked bit-exact on
+  4 windows): BF16 perplexity 10.010 Wikipedia / 9.628 WikiText-2, +0.11%
+  [+0.08, +0.14] / +0.08% [+0.05, +0.12] vs FP32. Non-flattened MX9 is below
+  both: -0.36% [-0.45, -0.26] / -0.24% [-0.30, -0.18] vs BF16. Task accuracy
+  MX9 vs BF16: ARC -0.17 / -0.09 points (acc / norm), HellaSwag +0.00 / +0.20,
+  all CIs contain 0; BF16 vs FP32 ARC acc -0.51 [-1.02, -0.09]. So MX9's lower
+  perplexity is not an FP32 artifact and is not matched by task accuracy:
+  the same perplexity-only effect as truncation.
 
 Real operand statistics (Qwen3-8B, layers 0/17/35 and LM head, one 512-token
 window; `rtl/vectors/power_vectors_stats.json`): 69-82% of activation pairs
@@ -334,7 +343,8 @@ s = 1.93, 1.67x / 1.33x at s = 3.96; projections + attention at most
 
 ## 4. Status
 
-All experiments are done. Descoped in the report: long-generation tasks,
-MX6/MX4, the decode-attention kernel (H2.1). Remaining before submission:
-repository link in the report and poster (sharing decision), team review,
+All experiments are done, including the BF16 reference for N2 and the
+analytic performance fallback. Descoped in the report: long-generation tasks,
+MX6/MX4, the decode-attention kernel (H2.1). The repository is public.
+Remaining before submission: team review, page-limit question to the TA,
 poster printing.

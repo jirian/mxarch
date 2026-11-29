@@ -20,7 +20,7 @@ def perplexity(model, windows, device):
     with torch.inference_mode():
         for window in windows:
             ids = window.unsqueeze(0).to(device)
-            logits = model(input_ids=ids, use_cache=False).logits
+            logits = model(input_ids=ids, use_cache=False).logits.float()
             loss = torch.nn.functional.cross_entropy(
                 logits[:, :-1].reshape(-1, logits.shape[-1]), ids[:, 1:].reshape(-1).to(logits.device),
                 reduction="sum")

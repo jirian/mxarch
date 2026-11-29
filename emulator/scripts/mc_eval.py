@@ -12,6 +12,7 @@ Per-question correctness is saved, and every configuration is compared with
 the first MX9 hierarchical one by a paired bootstrap over questions.
 """
 import argparse
+import sys
 import json
 import random
 import time
@@ -65,15 +66,18 @@ def main():
     ap.add_argument("--activation-policy", default="fp32")
     ap.add_argument("--backend", default="dequantized")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--model-dtype", choices=("float32", "bfloat16"), default="float32")
     ap.add_argument("--output", required=True)
     args = ap.parse_args()
     configure_fp32()
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True,
                                                  attn_implementation="eager",
-                                                 torch_dtype=torch.float32).eval().to(args.device)
+                                                 torch_dtype=getattr(torch, args.model_dtype)).eval().to(args.device)
+    if args.model_dtype != "float32" and any(c.split("=", 1)[1].split(":")[0] != "fp32" for c in args.config):
+        sys.exit("--model-dtype other than float32 is a native reference: use fp32 configs only")
     tasks = {t.split("=", 1)[0]: load(t.split("=", 1)[1], args.limit) for t in args.task}
-    results = {"model": args.model, "rounding": args.rounding,
+    results = {"model": args.model, "model_dtype": args.model_dtype, "rounding": args.rounding,
                "activation_policy": args.activation_policy, "backend": args.backend,
                "tasks": {t: len(v) for t, v in tasks.items()}, "configs": {}}
     for spec in args.config:
@@ -93,7 +97,10 @@ def main():
             "correct": per}
         print(name, json.dumps(results["configs"][name]["accuracy"]), flush=True)
         del adapter
-    ref = next(n for n, c in results["configs"].items() if c["mode"] == "mx9_hierarchical")
+    ref = next((n for n, c in results["configs"].items() if c["mode"] == "mx9_hierarchical"), None)
+    if ref is None:
+        json.dump(results, open(args.output, "w"), indent=1)
+        return
     results["vs_" + ref] = {}
     for name, c in results["configs"].items():
         for task in tasks:
