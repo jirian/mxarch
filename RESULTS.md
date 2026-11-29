@@ -272,8 +272,35 @@ latency and issue rate, same CUDA-core work) is within 0-11%.
 We therefore use the simulator only for the latency sensitivity and anchor
 the prediction to measurement: hardware-scaled MX9 = measured INT8-k16 time x
 simulated (T_+d / T_+0) + MX9's extra operand bytes at the measured 2.29 TB/s
-(additive, conservative). This replaces the fitted analytic fallback named in
-the methodology, which was not built.
+(additive, conservative).
+
+**Analytic fallback, `perf/analytic_model.py`** (warp instruction counts from
+the tracer stats, archived under `accelsim-trace-*/stats/`). T = t0 +
+max(T_issue, T_tensor, T_mem), MMA rates from ubench2, bandwidth measured;
+least-squares fit on the 12 kernels: t0 = 12.5 us, 1.24 warp-instr/cycle/SM
+(31% of issue peak), 1,787 GB/s (78%). RMS error 39%, worst -52% (o128 INT8 is
+latency bound: 78.8 us against a 25 us issue bound); minimax or an additive
+form fit no better (38-55%). Gate, time / INT8:
+
+| | measured | model | error | warp-instruction ratio |
+|---|---:|---:|---:|---:|
+| qkv16 MXINT8 / MX9 | 1.13 / 1.84x | 1.35 / 2.01x | +19 / +9% | 1.65 / 2.89x |
+| o128 MXINT8 / MX9 | 1.06 / 1.56x | 1.68 / 2.67x | +58 / +71% | 2.01 / 3.50x |
+| o1024 MXINT8 / MX9 | 1.56 / 3.28x | 2.58 / 4.71x | +66 / +44% | 2.74 / 5.07x |
+| INT8-k16, three shapes | 0.99-1.01x | 1.02-1.09x | +2 to +8% | 1.03-1.10x |
+
+The fallback fails the gate too, worse than the simulator, in the same
+direction: counting instructions overstates the cost of software scaling,
+most likely because the extra CUDA-core instructions fill issue slots that the
+INT8 kernel leaves idle while it waits on memory and MMA latency (time ratio
+1.06-3.28x against instruction ratio 1.65-5.07x). This is the method behind the
+paper's numbers; on our kernels raw instruction ratios overstate software overhead by 1.5-2.2x.
+Like the simulator, it reproduces k16 vs k32 (+2 to +8%). Its hardware-scaled
+MX9 (INT8-k16 instructions, MX9 bytes): 1.06 / 1.04 / 1.09x INT8 (qkv16 / o128
+/ o1024); applied to measured times, a speedup over software MX9 of 1.73 / 1.49
+/ 3.01x, within 7% of the anchored 1.66 / 1.54 / 3.24x. Both methods fail on
+software scaling and agree on hardware scaling, which needs only the k16 change
+they both get right.
 
 | Hardware-scaled MX9 | qkv16 | o128 | o1024 |
 |---|---:|---:|---:|

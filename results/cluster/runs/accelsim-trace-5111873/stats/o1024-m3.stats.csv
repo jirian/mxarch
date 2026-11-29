@@ -1,0 +1,2 @@
+kernel id, kernel mangled name, grid_dimX, grid_dimY, grid_dimZ, #blocks, block_dimX, block_dimY, block_dimZ, #threads, total_insts, total_reported_insts
+kernel-1-ctx_0x14248f0.trace.xz, _Z4gemmILi3ELi2ELi4ELi4ELi4ELi32ELi2EEvPKaS1_S1_S1_PKhS3_Pfiii, 32, 8, 4, 1024, 256, 1, 1, 256, 45113344,45113344

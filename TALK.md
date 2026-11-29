@@ -64,12 +64,13 @@ INT8 throughput and costs 13 to 22% of tensor-core area, under 1% of an SM.
    doesn't, k16 INT8 is only 0-2% slower.
 
 6. **Result 3 (60 s).** Three designs: (a) Avant-Garde's flattening, (b) 9-bit
-   operands, (c) late shift by 0-2 positions after the multiplier. Both (b) and
-   (c) are exact. The late shift is cheaper than wide operands. Over Avant-Garde
-   in the same encoding it costs 13-22% area and 16-39% power per tensor core,
-   under 1% of an SM; with sign-magnitude elements, a lossless tensor core costs
-   about as much as today's INT8 one. Same throughput, at most one extra
-   pipeline stage.
+   operands, (c') late shift by 0-2 positions after the multiplier. Both (b) and
+   (c') are exact. Both elements of a pair share the microexponent, so (c') adds
+   the pair's products first and shifts once (Giovanni's SPT datapath; half the
+   shifters of shifting every product, our first version (c)). Over Avant-Garde
+   in two's complement it costs +5% area and +4% power per tensor core, under
+   0.4% of an SM; with sign-magnitude elements, a lossless tensor core costs no
+   more than today's INT8 one. Same throughput and clock.
 
 7. **Takeaways (20 s).** The overhead is worth removing; flattening's accuracy
    depends on an unspecified rounding choice; a late microexponent shift makes
@@ -109,6 +110,10 @@ prediction is that measured kernel, plus the simulated effect of the extra MMA
 latency, plus MX9's extra bytes: 1.0-1.1x INT8, i.e. 1.7x faster than software
 MX9 in decode and 3.2x at M=1024. Avant-Garde's +2 cycles and our +0-1 both
 cost under 2%, so the designs tie on speed and differ only in area and power.
+The pre-registered fallback, an instruction-count model like the paper's, fails
+too (39% RMS fit error) and in the same direction: MX9 runs 2.9-5.1x INT8's
+instructions but only 1.6-3.3x its time, because the extra instructions fill
+idle issue slots. It still agrees on hardware MX9 (1.04-1.09x INT8).
 
 **Your INT8 prefill kernel is slow. Does that not inflate the ratio?**
 Yes, it limits what the prefill ratio means: cuBLASLt INT8 is 5x faster there
@@ -138,14 +143,22 @@ That tensor cores are about 5% of SM area, inferred from the paper's own 3.9%
 depend on it.
 
 **Why not just widen to 9-bit operands?**
-It's exact too, but costs more area (+23% vs +15% per tensor core in two's
-complement): 9x9 multipliers are bigger than 8x8 ones plus small shifters.
+It's exact too, but costs more area (+23% vs +7% per tensor core in two's
+complement): 9x9 multipliers are bigger than 8x8 ones plus 8 small shifters.
+
+**Why do Giovanni's SPT repo and your numbers differ?**
+They don't, once the baseline is the same. SPT's Avant-Garde reconstruction
+flattens all 32 operands inside every lane; a tensor core flattens each block
+once and shares it across lanes (12 transformers per 64 lanes). Against the
+per-lane version, the pair-sum lane is 6.7% smaller, close to SPT's -0.8%;
+against shared flattening, keeping the bit costs about 5%.
 
 **Does the extra critical path cost throughput?**
-No. All designs issue one dot product per lane per clock. The lossless lanes are
-6-7% slower, at most one more pipeline stage, about 4% more MMA latency, which
-memory-bound decode hides. The late shift also removes Avant-Garde's 2-cycle
-flattening stage.
+No. All designs issue one dot product per lane per clock. The pair-sum lane
+closes at the INT8 lane's clock (2.02 vs 2.13 ns); (b) and the per-product
+shift (c) are 6-7% slower, at most one more pipeline stage. In Accel-Sim, 1-2
+extra MMA cycles change kernel time by under 2%. The late shift also removes
+Avant-Garde's 2-cycle flattening stage.
 
 **What about the MoE model?**
 The loss under round-to-nearest sits in attention products (52%), attention
