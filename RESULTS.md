@@ -204,7 +204,8 @@ stage, i.e. MMA latency rises by at most one cycle (IMMA latency measured at
 Transformer adds two cycles per warp for multi-level formats (paper, section
 3.3); design (c) removes that stage, so its operand-to-result latency is at
 most Avant-Garde's. Decode GEMMs, which are memory-bound (H2), hide such
-latency entirely.
+latency entirely. Accel-Sim confirms it for prefill too: +1 or +2 cycles of
+MMA latency change our kernels' time by under 2% (section 3).
 
 ## 3. Performance (H2)
 
@@ -241,6 +242,53 @@ exact) is only 0-2% slower than k32 INT8 (8% at M=32), so MX9 vs a k16 INT8
 baseline is still 2.11x (M=16) to 3.93x (M=4096). The instruction shape does
 not explain our 2x gap to the paper's 1.93x; the overhead is the CUDA-core
 scaling work. The rerun reproduces the status report (2.12x / 4.00x).
+
+**Simulated hardware scaling, Accel-Sim `SM90_H100`, `accelsim-sim-5111892`
++ `accelsim-sim-5119450`** (traces `accelsim-trace-5110082`, prefill MX9 and
+INT8-k16 retraced in `5111873`; `perf/accelsim_analyze.py --launch-cycles 5000`).
+Stock tensor unit 12,4 cycles (latency, initiation); calibrated 24,6 for k32
+and 16,4 for k16 (ubench2). Stock and calibrated agree within 2% everywhere.
+
+| Calibrated, time / INT8 | measured | simulated | error |
+|---|---:|---:|---:|
+| qkv16 MXINT8 | 1.13x | 1.45x | +28% |
+| qkv16 INT8-k16 | 1.00x | 1.00x | -0% |
+| o128 MXINT8 | 1.06x | 1.23x | +16% |
+| o128 MX9 | 1.56x | 2.57x | +65% |
+| o128 INT8-k16 | 0.99x | 1.03x | +4% |
+| o1024 MXINT8 | 1.56x | 1.76x | +13% |
+| o1024 MX9 | 3.28x | 4.29x | +31% |
+| o1024 INT8-k16 | 1.01x | 1.13x | +11% |
+
+The pre-registered gate (MXINT8 and MX9 within 15% on every shape) FAILS:
+the simulator overstates the cost of CUDA-core scaling by 13-65%, and
+absolute times are 5-38% short. qkv16 MX9 has no simulated value:
+GPGPU-Sim's deadlock check aborts it at cycle 71k (stock and calibrated), and
+with the check disabled it did not finish in 3 h (other qkv16 runs: 3 min), so
+the simulator hangs on that trace. It does reproduce the one change that
+hardware scaling makes, the tensor pipeline: INT8-k16 vs INT8 (different MMA
+latency and issue rate, same CUDA-core work) is within 0-11%.
+
+We therefore use the simulator only for the latency sensitivity and anchor
+the prediction to measurement: hardware-scaled MX9 = measured INT8-k16 time x
+simulated (T_+d / T_+0) + MX9's extra operand bytes at the measured 2.29 TB/s
+(additive, conservative). This replaces the fitted analytic fallback named in
+the methodology, which was not built.
+
+| Hardware-scaled MX9 | qkv16 | o128 | o1024 |
+|---|---:|---:|---:|
+| time / INT8, late shift +0 | 1.11x | 1.01x | 1.02x |
+| time / INT8, late shift +1 | 1.11x | 1.02x | 1.00x |
+| time / INT8, Avant-Garde +2 | 1.11x | 1.01x | 1.01x |
+| speedup vs software MX9 (measured), all three | 1.66x | 1.53-1.54x | 3.21-3.27x |
+
++1 or +2 cycles of MMA latency changes kernel time by under 2%, inside
+simulation noise (+1 is faster than +0 at o1024): Avant-Garde and the late
+shift perform the same, so area and power decide between them. The decode
+residual (1.11x) is MX9's 12.5% extra operand traffic. Harmonic mean over the
+three shapes 1.92x, near the paper's 1.93x, but over a different workload mix
+(coincidence, as for decode). Simulated-only speedups vs simulated software
+MX9 (2.45x o128, 3.8x o1024) inherit the failed gate and are not used.
 
 **H3 (eager attention), `acc-h3-qwen3-5009656`.** One Qwen3-8B layer, BF16:
 8k: projections 4.0 ms, attention GEMMs 3.1, softmax 25.3, other 3.4 (35.8 ms);

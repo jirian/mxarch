@@ -1,0 +1,2 @@
+name, driver_version, clocks.current.sm [MHz], clocks.max.sm [MHz], clocks.current.memory [MHz], power.limit [W], temperature.gpu
+NVIDIA H100, 560.35.03, 345 MHz, 1980 MHz, 1593 MHz, 700.00 W, 41

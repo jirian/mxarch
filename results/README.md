@@ -44,6 +44,9 @@ cluster/runs/moe-rounding-5008245`, `mc.json` (`vs_hier` field) for accuracy.
 | `mxgemm-4865967`, `mxgemm-4865968` | Square GEMMs, INT8 / MXINT8 / MX9 | performance table |
 | `mxgemm-llm-4865978`, `mxgemm-decode-4865996` | Qwen3-8B layer shapes, prefill and decode, roofline | H2 |
 | `mxgemm-k16-5009676` | INT8 issued as k16 (N1) | N1 (rejected) |
+| `accelsim-trace-5110082` | Cold-L2 timing (`timing.txt`), `ubench2` IMMA latency / issue rate; Accel-Sim traces (on kuma only, up to 2.6 GB each) | H2 table, simulator calibration |
+| `accelsim-trace-5111873` | Retrace of o1024 MX9 and INT8-k16 (tracer logs; traces on kuma only) | Accel-Sim inputs |
+| `accelsim-sim-5111892`, `accelsim-sim-5119450` | Accel-Sim runs, stock and calibrated, +1 / +2 cycle variants (`*.log`, runs files) | validation gate, hardware-scaled MX9 |
 | `acc-h3-qwen3-5009656` (`h3-layer-profile.json`), `h3-fused-5012008` | One Qwen3-8B prefill layer, eager and fused attention | H3 |
 
 ### Hardware (RTL, `rtl/`)

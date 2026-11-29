@@ -1,0 +1,8 @@
+o1024-spt1 rc=0 wall=1499s cycles=259773
+o1024-m3-stock rc=0 wall=1544s cycles=260224
+o1024-ag2 rc=0 wall=1568s cycles=262505
+o1024-m3-cal rc=0 wall=1575s cycles=264553
+o1024-m2-cal rc=0 wall=3680s cycles=993607
+o1024-m2-stock rc=0 wall=3685s cycles=988341
+qkv16-m2-cal-nodl rc=124 wall=10800s cycles=
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-sim-5119450

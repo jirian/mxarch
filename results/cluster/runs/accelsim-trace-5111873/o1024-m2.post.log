@@ -1,0 +1,3 @@
+Using 8 parallel threads
+Output format: .tracez (zstd compressed)
+Processing file /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m2/traces/kernel-1-ctx_0x13fb8f0.trace.xz

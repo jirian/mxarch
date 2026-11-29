@@ -79,6 +79,20 @@ k16 INT8 baseline (N1); `perf/mxgemm4_h100.sbatch` is the job. Instruction
 counts used NVBit's opcode histogram, latencies `clock64()` microbenchmarks
 (runs `nvbit-*`, `ubench-*` in `results/`).
 
+Cold-L2 timing, calibration and Accel-Sim (kuma, `--account=cs471`):
+`perf/accelsim_trace_h100.sbatch` runs `ubench2`, `mxgemm5` and the NVBit
+traces (`accelsim_retrace_h100.sbatch` redoes the two prefill traces that
+exceed its time limit); `perf/accelsim_sim.sbatch` with
+`RUNS=perf/accelsim_runs_<trace job>.txt` simulates them (optional
+`RUN_TIMEOUT`). Analysis, from the archived logs:
+
+```
+python3 perf/accelsim_analyze.py --launch-cycles 5000 \
+  results/cluster/runs/accelsim-sim-5111892 \
+  results/cluster/runs/accelsim-trace-5110082/timing.txt \
+  results/cluster/runs/accelsim-sim-5119450
+```
+
 ### 3. Hardware (RTL)
 
 Local tools: Verilator, Icarus Verilog, Yosys. Place-and-route and power use

@@ -99,6 +99,17 @@ Accel-Sim and instruction counts. We tested the obvious baseline difference
 the CUDA-core scaling work: MX9 runs 8.2x the instructions of INT8 and halves
 occupancy.
 
+**How do you know how fast hardware scaling would be?**
+Accel-Sim, but not trusted blindly. Our pre-registered check failed: it
+overstates the cost of software scaling (MX9 2.6x INT8 simulated vs 1.6x
+measured at M=128), and it hangs on decode MX9. What it does get right is
+the tensor-pipeline change (k16 vs k32 INT8, within 0-11%). A hardware-scaled
+MX9 GEMM issues the INT8-k16 instruction stream, which we measured, so the
+prediction is that measured kernel, plus the simulated effect of the extra MMA
+latency, plus MX9's extra bytes: 1.0-1.1x INT8, i.e. 1.7x faster than software
+MX9 in decode and 3.2x at M=1024. Avant-Garde's +2 cycles and our +0-1 both
+cost under 2%, so the designs tie on speed and differ only in area and power.
+
 **Your INT8 prefill kernel is slow. Does that not inflate the ratio?**
 Yes, it limits what the prefill ratio means: cuBLASLt INT8 is 5x faster there
 because it uses Hopper's warpgroup MMA, which our mma.sync kernels cannot. So

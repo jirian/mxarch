@@ -1,0 +1,10 @@
+# Follow-up to sim job 5111892: o1024 MX9 / INT8-k16 on the retraced prefill traces (job 5111873),
+# plus one retry of the MX9 decode run that GPGPU-Sim's deadlock check aborted at cycle 71k.
+# Options as in accelsim_runs_5110082.txt (k16: 16,4 calibrated; spt1 17,4; ag2 18,4).
+o1024-m2-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m2/traces/kernelslist.g
+o1024-m2-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m2/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+o1024-m3-stock /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m3/traces/kernelslist.g
+o1024-m3-cal /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4
+o1024-spt1 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 17,4 -trace_opcode_latency_initiation_tensor 17,4
+o1024-ag2 /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m3/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 18,4 -trace_opcode_latency_initiation_tensor 18,4
+qkv16-m2-cal-nodl /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5110082/traces/qkv16-m2/traces/kernelslist.g -specialized_unit_3 1,4,32,4,4,TENSOR -trace_opcode_latency_initiation_spec_op_3 16,4 -trace_opcode_latency_initiation_tensor 16,4 -gpgpu_deadlock_detect 0

@@ -1,0 +1,11 @@
+name, driver_version, clocks.current.sm [MHz], clocks.max.sm [MHz], clocks.current.memory [MHz], power.limit [W], temperature.gpu
+NVIDIA H100, 560.35.03, 345 MHz, 1980 MHz, 1593 MHz, 700.00 W, 41
+o1024-m2 trace exit 0
+trace MX9 M=1024 N=4096 K=4096 tile 128x128x32 split 4
+o1024-m2 post exit 0
+2.6G	/work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m2
+o1024-m3 trace exit 0
+trace INT8K16 M=1024 N=4096 K=4096 tile 128x128x32 split 4
+o1024-m3 post exit 0
+466M	/work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873/traces/o1024-m3
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/accelsim-trace-5111873
