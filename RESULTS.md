@@ -270,8 +270,18 @@ and 16,4 for k16 (ubench2). Stock and calibrated agree within 2% everywhere.
 | o1024 INT8-k16 | 1.01x | 1.13x | +11% |
 
 The pre-registered gate (MXINT8 and MX9 within 15% on every shape) FAILS:
-the simulator overstates the cost of CUDA-core scaling by 13-65%, and
-absolute times are 5-38% short. qkv16 MX9 has no simulated value:
+simulated MXINT8 and MX9 ratios to INT8 are 13-65% too high. The absolute
+times (`accelsim_analyze.py` table 1) put the error in the denominator: MX9,
+which is issue bound, is simulated within 2-5% (o128 125.5 vs 122.7 us, o1024
+499.3 vs 523.2 us), while the memory- and latency-bound INT8 kernels run
+27-38% too fast (MXINT8 16-28%, INT8-k16 19-36%). So the ratios are inflated
+by a too-fast baseline, not by the model of the CUDA-core scaling work.
+Simulated INT8 decode streams its weights at 87% of the measured 2.29 TB/s,
+the H100 at 57%: likely an optimistic memory system (split-K float atomics
+may also be too cheap); not isolated. Setup checked against the Accel-Sim
+docs: build 7ba54de = head of `dev` (Accel-Sim 2.0, Hopper support), the
+`H100-SASS` config files, 132 SMs at 1980 MHz as measured, one kernel per
+trace with a cold L2. qkv16 MX9 has no simulated value:
 GPGPU-Sim's deadlock check aborts it at cycle 71k (stock and calibrated), and
 with the check disabled it did not finish in 3 h (other qkv16 runs: 3 min), so
 the simulator hangs on that trace. It does reproduce the one change that
@@ -299,7 +309,8 @@ form fit no better (38-55%). Gate, time / INT8:
 | INT8-k16, three shapes | 0.99-1.01x | 1.02-1.09x | +2 to +8% | 1.03-1.10x |
 
 The fallback fails the gate too, worse than the simulator, in the same
-direction: counting instructions overstates the cost of software scaling,
+direction (both give INT8 too little time relative to MX9): counting
+instructions overstates the cost of software scaling,
 most likely because the extra CUDA-core instructions fill issue slots that the
 INT8 kernel leaves idle while it waits on memory and MMA latency (time ratio
 1.06-3.28x against instruction ratio 1.65-5.07x). This is the method behind the
