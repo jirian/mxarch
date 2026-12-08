@@ -1,6 +1,9 @@
 // Random-vector check: pipelined lanes against the combinational dp_int / dp_pairshift
 // (AG: ot_flat8 truncation + dp_int),
-// with each design's latency (p2: 3 cycles from input port, p3: 4).
+// with each design's latency (p2: 3 cycles from input port, p3: 4). The references are
+// themselves checked against an independent wide-integer golden, and every 1000th
+// vector is a legal extreme (all +-127, mu = 0: |sum| = 1,032,256, the widest
+// (c') result). Random codes include -128, which INT8 allows but MX9 does not.
 `timescale 1ns/1ps
 module tb_pipelined;
   reg clk = 0;
@@ -25,6 +28,22 @@ module tb_pipelined;
   reg_dp_pairshift_p3 up3 (.clk(clk), .qa_in(a), .qb_in(b), .mua_in(ma), .mub_in(mb), .sum_out(p3));
   reg [19:0] hi [0:7]; reg [20:0] hp [0:7]; reg [19:0] ha [0:7];
   integer n, k, err = 0, N = 200000;
+  // Independent golden: sum of qa*qb * 2^(2 - mua - mub) per pair (pair j = elements 2j, 2j+1).
+  function automatic longint gold_pair(input [127:0] qa, qb, input [7:0] mua, mub);
+    longint acc; integer e;
+    acc = 0;
+    for (e = 0; e < 16; e = e + 1)
+      acc = acc + (longint'($signed(qa[8*e +: 8])) * longint'($signed(qb[8*e +: 8])))
+                  * (longint'(1) << (2 - mua[e/2] - mub[e/2]));
+    return acc;
+  endfunction
+  function automatic longint gold_int(input [127:0] qa, qb);
+    longint acc; integer e;
+    acc = 0;
+    for (e = 0; e < 16; e = e + 1)
+      acc = acc + longint'($signed(qa[8*e +: 8])) * longint'($signed(qb[8*e +: 8]));
+    return acc;
+  endfunction
   initial begin
     for (n = 0; n < N; n = n + 1) begin
       // mix of random codes and corner values (-128, 127, 0)
@@ -39,8 +58,17 @@ module tb_pipelined;
         endcase
       end
       ma = $urandom; mb = $urandom;
-      if (n % 1000 == 0) begin a = {16{8'h80}}; b = {16{8'h80}}; ma = 0; mb = 0; end
+      case (n % 1000)
+        0: begin a = {16{8'h7f}}; b = {16{8'h7f}}; ma = 0; mb = 0; end  // +1,032,256
+        1: begin a = {16{8'h81}}; b = {16{8'h7f}}; ma = 0; mb = 0; end  // -1,032,256
+        2: begin a = {16{8'h81}}; b = {16{8'h81}}; ma = 0; mb = 0; end
+        3: begin a = {16{8'h7f}}; b = {16{8'h81}}; ma = 8'hff; mb = 8'hff; end
+        default: ;
+      endcase
       #0.5;
+      if ($signed(ref_p) != gold_pair(a, b, ma, mb) || $signed(ref_i) != gold_int(a, b)) begin
+        err = err + 1; if (err < 5) $display("reference n=%0d pair %0d exp %0d", n, $signed(ref_p), gold_pair(a, b, ma, mb));
+      end
       for (k = 7; k > 0; k = k - 1) begin hi[k] = hi[k-1]; hp[k] = hp[k-1]; ha[k] = ha[k-1]; end
       hi[0] = ref_i; hp[0] = ref_p; ha[0] = ref_a;
       @(posedge clk); #0.1;
