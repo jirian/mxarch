@@ -251,10 +251,10 @@ Single stage at 7 nm: INT8 978 ps, (c') 910 ps, truncating flattening alone
   confirms the cause.
 - With 2 stages the tree is the critical stage; each design's best placement
   costs +4-6%, a tie.
-- At 7 nm, 3-stage INT8 (413 ps) and (c') (438 ps) fit the H100's 505 ps
-  period; (a) with flattening in the multiplier stage (542-545 ps, also at a
-  500 ps target) does not and needs its own stage, i.e. +1 cycle, consistent
-  with the paper's +2 cycles for its Operand Transformer.
+- With the fast ASAP7 libraries, 3-stage INT8 (413 ps) and (c') (438 ps)
+  would fit the H100's 505 ps period and (a) (542-545 ps) would not; with the
+  typical libraries even INT8 is 577 ps (below), so this absolute comparison
+  is not usable. Only the ratios to INT8 carry over.
 - Area: pipelined, (c')'s logic area over the INT8 lane is +13-16% at both
   nodes (45 nm p3 at 1.0-1.4 ns: 10,497/9,219 and 10,341/9,145; 7 nm p3 at
   500/600 ps: 800/690, 781/675), against +7% unpipelined; the stage registers
@@ -264,6 +264,68 @@ Single stage at 7 nm: INT8 978 ps, (c') 910 ps, truncating flattening alone
   comparable: it flattens inside every lane instead of once per block.
 - Speed stays a tie: 1-2 cycles of MMA latency cost under 2% in Accel-Sim.
   The 3-stage split is ours, not NVIDIA's pipeline.
+
+**Per-stage delays and other transistor libraries** (`rtl/syn/orfs/sta/`,
+`stage_delays.tcl`, results `stage_delays.txt`). OpenSTA on each routed
+netlist, worst path into each stage's registers (multiply | 16 -> 4 | 4 -> 1),
+best run per design. At 7 nm the same routed netlists (built with the fast
+ASAP7 libraries) are re-timed with the typical and slow (hot, low-voltage)
+libraries; not re-optimized for them.
+
+| 3 stages | 45 nm | 7 nm fast | 7 nm typical | 7 nm slow |
+|---|---|---|---|---|
+| INT8 | 0.92 / 0.70 / 0.72 ns | 413 / 359 / 365 ps | 577 / 498 / 501 | 870 / 754 / 751 |
+| (c') | 0.91 / 0.88 / 0.80 (-1%) | 422 / 438 / 369 (+6%) | 586 / 611 / 513 (+6%) | 886 / 931 / 777 (+7%) |
+| (c') pair add in mult. stage | 1.15 / 0.68 / 0.77 (+26%) | 517 / 475 / 403 (+25%) | 723 / 671 / 562 (+25%) | 1090 / 1024 / 851 (+25%) |
+| (a) flatten in mult. stage | 1.17 / 0.76 / 0.71 (+28%) | 542 / 348 / 379 (+31%) | 751 / 484 / 528 (+30%) | 1133 / 732 / 799 (+30%) |
+
+- The ratios to INT8 do not depend on the library: (c') +6-7%, (a) +30-31%.
+- Where the extra logic sits: INT8's 3-stage split leaves its tree stages
+  12-24% short of the multiplier stage. (c') adds 0.17 ns / 79 ps to the
+  16 -> 4 stage, which at 45 nm still fits under the multiplier stage and at
+  7 nm exceeds it by 6%; summed over all stages (c') is +8% logic delay
+  (7 nm fast: 1,229 vs 1,137 ps), so a split that moves part of the 16 -> 4
+  reduction into the last stage would recover most of it. (a) adds its
+  flattening to the multiplier stage itself, which has no slack in any lane.
+- Absolute fit to the H100's 505 ps holds only with the fast libraries: with
+  typical ones the 7 nm INT8 lane is 577 ps. The H100's real INT8 core meets
+  1980 MHz at 4 nm, so the argument rests on the ratio to INT8, not on
+  ASAP7's absolute delays.
+
+**Break-even.** Hardware-scaled MX9 is 1.66 / 1.54 / 3.24x faster than
+software MX9 (qkv16 / o128 / o1024, measured-anchored, above). Even if the
+whole kernel slowed with the clock (an upper bound; decode is memory-bound),
+the speedup survives a clock loss of up to 40 / 35 / 69%. The worst
+(c') cost found is 7% (slow libraries), which leaves 1.55 / 1.44 / 3.03x;
+the realistic cost, one extra pipeline stage instead of a slower clock, is
+under 2%. Even (a) with flattening in the multiplier stage (31%) would keep a
+speedup, which is why Avant-Garde instead adds pipeline cycles.
+
+**How far this evidence goes (assessment, 2026-12-08).** What we claim:
+lossless decoding (c') adds logic after the multipliers, where an INT8
+pipeline has slack; flattening adds it before them, where it has none. In our
+pipelined lanes this costs (c') 6-7% clock and (a) ~30%, the same at two nodes
+(planar 45 nm, FinFET 7 nm) and three transistor libraries; the p3b control
+shows that the position of the logic, not its amount, decides. The H100 runs
+INT8 at 1.98 GHz, so only these ratios carry over to 4 nm.
+What we do not claim: that (c') runs at the H100's clock in 4 nm, or that it
+is faster than Avant-Garde (it ties; the speedup over software scaling is
+hardware scaling's in general). The break-even is a sanity bound, not evidence.
+Threats, most important first:
+1. The pipeline split is ours. A real tensor core may merge multipliers and
+   adder tree into one compressor tree with a single final adder and shares its
+   datapath with FP16/BF16/FP8; where it has slack is unknown. The
+   before/after-multiplier argument holds for any split (the shift can be
+   applied to both carry-save vectors), the exact percentages do not.
+2. One P&R run per target, 3 targets per design at 7 nm: run-to-run variation
+   of a few percent, so (c')'s -1% vs +6% may partly be noise; (a)'s 30% is not.
+3. Typical/slow numbers re-time netlists optimized for the fast libraries.
+4. The open flow is weak in absolute terms (470 MHz single-stage lane at 45 nm,
+   AG timing repair ran 4.6 h without converging); ratios within one flow only.
+Not done (G. Santantonio is working on related timing work, on hold): a
+rebalanced (c') 3-stage split (part of 16 -> 4 into the last stage) to test
+whether the 6% disappears; repeated runs to bound the noise; re-optimizing a
+subset with the typical libraries.
 
 ## 3. Performance (H2)
 
