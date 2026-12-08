@@ -3,12 +3,16 @@
 # Runs inside the ORFS Apptainer image:
 #   apptainer exec orfs.sif syn/orfs/run_orfs.sh <design> <period_ns> [target]
 # target defaults to "finish" (synthesis through detailed routing and reports).
+# PLATFORM=asap7 selects the ASAP7 predictive 7 nm kit (period then in ps, runs
+# in runs_asap7/); the default is nangate45 (period in ns).
 set -euo pipefail
 DESIGN=$1
 PERIOD=$2
 TARGET=${3:-finish}
+PLATFORM=${PLATFORM:-nangate45}
 RTL_ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-RUN=$RTL_ROOT/syn/orfs/runs/${DESIGN}_P${PERIOD}
+RUNS=$RTL_ROOT/syn/orfs/runs; [ "$PLATFORM" = nangate45 ] || RUNS=${RUNS}_$PLATFORM
+RUN=$RUNS/${DESIGN}_P${PERIOD}
 mkdir -p "$RUN"
 
 cat > "$RUN/constraint.sdc" <<EOF
@@ -24,8 +28,8 @@ EOF
 cat > "$RUN/config.mk" <<EOF
 export DESIGN_NAME     = $DESIGN
 export DESIGN_NICKNAME = ${DESIGN}_P${PERIOD}
-export PLATFORM        = nangate45
-export VERILOG_FILES   = $RTL_ROOT/rtl/mx9_units.sv $RTL_ROOT/rtl/mx9_units_sm.sv $RTL_ROOT/rtl/reg_wrappers.sv $RTL_ROOT/rtl/reg_wrappers_sm.sv
+export PLATFORM        = $PLATFORM
+export VERILOG_FILES   = $RTL_ROOT/rtl/mx9_units.sv $RTL_ROOT/rtl/mx9_units_sm.sv $RTL_ROOT/rtl/reg_wrappers.sv $RTL_ROOT/rtl/reg_wrappers_sm.sv $RTL_ROOT/rtl/pipelined.sv
 export SDC_FILE        = $RUN/constraint.sdc
 export CORE_UTILIZATION = 40
 export PLACE_DENSITY   = 0.60

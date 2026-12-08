@@ -216,6 +216,55 @@ most Avant-Garde's. Decode GEMMs, which are memory-bound (H2), hide such
 latency entirely. Accel-Sim confirms it for prefill too: +1 or +2 cycles of
 MMA latency change our kernels' time by under 2% (section 3).
 
+### Pipelined lanes and the H100 clock (45 nm and 7 nm)
+
+The single-stage lanes above run at ~2.1 ns (~470 MHz) in FreePDK45, far from
+the H100's 1980 MHz (505 ps). To check the clock claims where they matter, the
+INT8 lane, (c') and (a) were split into register stages (`rtl/rtl/pipelined.sv`):
+p2 = multiply | adder tree; p3 = multiply | 16 -> 4 | 4 -> 1. Variants: (c')
+with its pair add and shift in the tree stage (as designed), (c') with the pair
+add moved into the multiplier stage (p2b/p3b), and (a) with truncating
+flattening merged into the multiplier stage (best case for (a), no extra
+stage). All match their unpipelined references with the expected latency
+(`rtl/tb/tb_pipelined.sv`, 200k random + corner vectors, 0 mismatches; an
+injected shift bug gives 352,830). Placed and routed in Nangate45 and in ASAP7
+(predictive 7 nm, ORFS's default fast-transistor libraries, so absolute ps are
+optimistic; compare ratios). Sources: `rtl/syn/orfs/results_pipelined.tsv`,
+`results_asap7.tsv`.
+
+Best critical path (fastest over the target sweep), vs INT8 at the same depth:
+
+| Lane | 45 nm, p2 | 45 nm, p3 | 7 nm, p2 | 7 nm, p3 |
+|---|---|---|---|---|
+| INT8 | 1.10 ns | 0.92 ns | 512 ps | 413 ps |
+| (c') pair add + shift in tree stage | 1.25 (+13%) | **0.91 (-1%)** | 620 (+21%) | **438 (+6%)** |
+| (c') pair add in multiplier stage | **1.15 (+5%)** | 1.15 (+26%) | **531 (+4%)** | 516 (+25%) |
+| (a) flattening in multiplier stage | 1.17 (+6%) | 1.17 (+28%) | 531 (+4%) | 542 (+31%) |
+
+Single stage at 7 nm: INT8 978 ps, (c') 910 ps, truncating flattening alone
+205 ps (register to register).
+
+- With 3 stages the multipliers are the critical stage. (c') keeps its extra
+  logic out of it and stays at the INT8 clock (+0-6%); (a) cannot, since
+  flattening must precede the multiply, so it costs 28-31% clock or one extra
+  stage. Moving (c')'s pair add into the multiplier stage costs the same, which
+  confirms the cause.
+- With 2 stages the tree is the critical stage; each design's best placement
+  costs +4-6%, a tie.
+- At 7 nm, 3-stage INT8 (413 ps) and (c') (438 ps) fit the H100's 505 ps
+  period; (a) with flattening in the multiplier stage (542-545 ps, also at a
+  500 ps target) does not and needs its own stage, i.e. +1 cycle, consistent
+  with the paper's +2 cycles for its Operand Transformer.
+- Area: pipelined, (c')'s logic area over the INT8 lane is +13-16% at both
+  nodes (45 nm p3 at 1.0-1.4 ns: 10,497/9,219 and 10,341/9,145; 7 nm p3 at
+  500/600 ps: 800/690, 781/675), against +7% unpipelined; the stage registers
+  fix the adder tree's structure that synthesis otherwise merges. The
+  per-tensor-core figures above use unpipelined lanes, so (c')'s cost in a
+  pipelined tensor core may be about twice them. (a)'s area here is not
+  comparable: it flattens inside every lane instead of once per block.
+- Speed stays a tie: 1-2 cycles of MMA latency cost under 2% in Accel-Sim.
+  The 3-stage split is ours, not NVIDIA's pipeline.
+
 ## 3. Performance (H2)
 
 **Cold-L2 rerun, `accelsim-trace-5110082` (`perf/mxgemm5.cu`).** Each launch

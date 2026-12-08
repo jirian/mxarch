@@ -18,3 +18,5 @@
 *.vcd
 *.vcd.gz
 __pycache__/
+/rtl/syn/orfs/runs/
+/rtl/syn/orfs/runs_*/

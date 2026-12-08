@@ -1,0 +1,12 @@
+reg_dp_ag_p2 1.0
+reg_dp_ag_p2 1.2
+reg_dp_ag_p2 1.4
+reg_dp_pairshift_p2b 1.0
+reg_dp_pairshift_p2b 1.2
+reg_dp_pairshift_p2b 1.4
+reg_dp_ag_p3 0.6
+reg_dp_ag_p3 0.8
+reg_dp_ag_p3 1.0
+reg_dp_pairshift_p3b 0.6
+reg_dp_pairshift_p3b 0.8
+reg_dp_pairshift_p3b 1.0

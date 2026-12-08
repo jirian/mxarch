@@ -2,7 +2,8 @@
 
 logic_area: combinational cells, inverters and timing-repair buffers, i.e. the
 unit itself, excluding I/O flip-flops, clock tree and tap cells.
-crit_path_ns: clock period minus worst setup slack (the achieved delay).
+crit_path_ns: clock period minus worst setup slack (the achieved delay); in ps
+for asap7 runs, whose time unit is ps.
 Power uses the flow's default activity until real stimuli are applied.
 """
 import glob
@@ -16,7 +17,7 @@ rows = []
 for run in sorted(glob.glob(os.path.join(root, "*_P*"))):
     m = re.match(r"(.+)_P([0-9.]+)$", os.path.basename(run))
     design, period = m.group(1), float(m.group(2))
-    reports = glob.glob(os.path.join(run, "logs/nangate45/*/base/6_report.json"))
+    reports = glob.glob(os.path.join(run, "logs/*/*/base/6_report.json"))
     if not reports:
         rows.append((design, period, "FAILED") + ("",) * 6)
         continue
