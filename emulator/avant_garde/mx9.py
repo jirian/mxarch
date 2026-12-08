@@ -33,8 +33,8 @@ class MX9Config:
     def __post_init__(self):
         if self.rounding not in ("even", "nearest", "trunc"):
             raise ValueError("rounding must be even, nearest, or trunc")
-        if self.flatten_rounding not in ("even", "nearest", "trunc"):
-            raise ValueError("flatten_rounding must be even, nearest, or trunc")
+        if self.flatten_rounding not in ("even", "nearest", "trunc", "floor"):
+            raise ValueError("flatten_rounding must be even, nearest, trunc, or floor")
         if self.flattened_bits < 2 or self.flattened_bits > 16:
             raise ValueError("flattened_bits must be between 2 and 16")
         if (self.block_size, self.pair_size) != (16, 2):
@@ -185,6 +185,12 @@ def flatten_mx9(x: MX9Tensor, config: MX9Config = MX9Config(),
         codes = x.elements.to(torch.int32)
         shift = -x.micro_exp.repeat_interleave(2, -1).int()
         rounded = (codes.sign() * torch.bitwise_right_shift(codes.abs(), shift)).double()
+    elif config.flatten_rounding == "floor":
+        # Two's-complement arithmetic right shift, the cheapest flattening when
+        # elements are stored in two's complement: rounds toward minus infinity.
+        codes = x.elements.to(torch.int32)
+        shift = -x.micro_exp.repeat_interleave(2, -1).int()
+        rounded = torch.bitwise_right_shift(codes, shift).double()
     else:
         rounded = _round(scaled, config.flatten_rounding)
     limit = 255 if lossless else (2 ** (config.flattened_bits - 1) - 1)

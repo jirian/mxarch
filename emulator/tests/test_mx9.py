@@ -147,3 +147,19 @@ def test_mxint8_b16_matches_mx9_without_microexponents():
     assert int(hierarchical.micro_exp.abs().sum()) == 0
     torch.testing.assert_close(dequantize(quantize_mxint8(x, block_size=16, rounding="even")),
                                dequantize(hierarchical), rtol=0, atol=0)
+
+
+def test_floor_flattening_is_arithmetic_shift():
+    torch.manual_seed(3)
+    x = torch.randn(8, 64) * torch.rand(8, 64)
+    q = quantize_mx9(x, axis=-1)
+    f = flatten_mx9(q, MX9Config(flatten_rounding="floor"))
+    codes = q.elements.to(torch.int32)
+    shift = -q.micro_exp.repeat_interleave(2, -1).int()
+    expected = torch.floor(codes.double() / (2.0 ** shift))
+    assert torch.equal(f.elements.double(), expected)
+    # Differs from truncation exactly on negative odd codes with mu = 1.
+    t = flatten_mx9(q, MX9Config(flatten_rounding="trunc"))
+    differs = (codes < 0) & (codes % 2 != 0) & (shift == 1)
+    assert torch.equal(f.elements != t.elements, differs)
+    assert differs.any()

@@ -217,8 +217,9 @@ def parser():
         sub.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
         sub.add_argument("--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES))
         sub.add_argument("--rounding", choices=("even", "nearest", "trunc"), default="even")
-        sub.add_argument("--flatten-rounding", choices=("even", "nearest", "trunc"), default="trunc",
-                         help="Secondary-scale removal; trunc shifts signed magnitudes toward zero")
+        sub.add_argument("--flatten-rounding", choices=("even", "nearest", "trunc", "floor"), default="trunc",
+                         help="Secondary-scale removal; trunc shifts signed magnitudes toward zero, "
+                              "floor is a two's-complement arithmetic shift")
         sub.add_argument("--activation-policy", choices=("hierarchical", "fp32"), default="hierarchical",
                          help="Rebuild MX9 at activation boundaries, or keep FP32 between GEMMs")
         sub.add_argument("--flattened-bits", type=int, default=8)
