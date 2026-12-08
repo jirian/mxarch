@@ -39,7 +39,7 @@ INT8 throughput and costs 13 to 22% of tensor-core area, under 1% of an SM.
    and NVFP4, but not per-pair microexponents. The shared-microexponent paper
    proposed shifting products inside the dot product; nobody compared that with
    flattening as a GPU tensor core. Avant-Garde reported accuracy only for
-   GPT-2/ViT and left rounding unspecified.
+   GPT-2 Small, BERT and ViT and left rounding unspecified.
 
 3. **Methods (45 s).** Three tracks. Accuracy: a PyTorch emulator that
    quantizes every GEMM, with the paper's tensor-core arithmetic order;
@@ -103,7 +103,7 @@ coincidence: theirs is a harmonic mean over other workloads). Our 4x is
 measured wall-clock time; the paper's 1.93x is modelled with
 Accel-Sim and instruction counts. We tested the obvious baseline difference
 (k16 vs k32 INT8 instructions): it changes INT8 by only 0-2%. The overhead is
-the CUDA-core scaling work: MX9 runs 8.2x the instructions of INT8 and halves
+the CUDA-core scaling work: MX9 runs 2.9-5.1x the warp instructions of INT8 and halves
 occupancy.
 
 **How do you know how fast hardware scaling would be?**

@@ -224,8 +224,9 @@ INT8 lane, (c') and (a) were split into register stages (`rtl/rtl/pipelined.sv`)
 p2 = multiply | adder tree; p3 = multiply | 16 -> 4 | 4 -> 1. Variants: (c')
 with its pair add and shift in the tree stage (as designed), (c') with the pair
 add moved into the multiplier stage (p2b/p3b), and (a) with truncating
-flattening merged into the multiplier stage (best case for (a), no extra
-stage). All match their unpipelined references with the expected latency
+flattening merged into the multiplier stage (the variant without an extra
+stage; Avant-Garde instead gives its Operand Transformer stages of its own).
+All match their unpipelined references with the expected latency
 (`rtl/tb/tb_pipelined.sv`, 200k random + corner vectors, 0 mismatches; an
 injected shift bug gives 352,830). Placed and routed in Nangate45 and in ASAP7
 (predictive 7 nm, ORFS's default fast-transistor libraries, so absolute ps are
