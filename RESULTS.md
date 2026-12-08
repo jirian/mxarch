@@ -61,6 +61,31 @@ WikiText-2 perplexities: FP32 9.620, hierarchical 9.606, flattened nearest
 9.729, flattened trunc 9.526. Sources: `eval-rounding-5008194`,
 `moe-rounding-5008245`, `qwen3-8k-trunc-5008246`.
 
+### Article-level bootstrap (`emulator/scripts/article_bootstrap.py`, `results/article_bootstrap.tsv`)
+
+The Wikipedia text (150 articles, rebuilt locally; text and every scored-window
+hash match the runs) is cut into windows from its start, so the scored windows
+cover only the first articles: GPT-2 64x1024 -> 7 articles (32x1024: 4),
+Qwen3-8B 64x2048 and 16x8192 -> 13-14, Qwen3-30B-A3B 16x2048 -> 4 (up to 18
+windows per article). Resampling articles (window assigned to the article
+holding most of its tokens) instead of windows:
+
+| Run | Delta | window CI | article CI |
+|---|---|---|---|
+| Qwen3-8B nearest (2k) | +1.10 | [+0.93, +1.27] | [+0.97, +1.26] |
+| Qwen3-8B trunc (2k) | -0.64 | [-0.79, -0.51] | [-0.80, -0.54] |
+| Qwen3-8B trunc (8k) | -0.74 | [-0.93, -0.59] | [-0.92, -0.59] |
+| Qwen3-30B-A3B nearest | +2.50 | [+2.10, +2.93] | [+2.23, +3.30] |
+| Qwen3-30B-A3B trunc | -1.46 | [-1.76, -1.16] | [-1.98, -1.34] |
+| GPT-2 Medium nearest | +3.32 | [+3.01, +3.66] | [+2.55, +4.27] |
+| GPT-2 Large nearest | +0.12 | [+0.06, +0.18] | [+0.05, +0.16] |
+
+No conclusion changes: every interval keeps its sign and side of the 0.2%
+threshold; GPT-2 Medium's widens about 2x. With 4-7 clusters the percentile
+interval is itself unreliable, so the real limitation is coverage: the
+Wikipedia results rest on 4-14 articles. WikiText-2 (Qwen3-8B, separate text)
+and the task-accuracy benchmarks are the independent checks.
+
 ### Task accuracy (Qwen3-8B, `eval-rounding-5008194`, `mc.json`)
 
 ARC-Challenge test (1172) and HellaSwag validation (1000, seed 0), each
