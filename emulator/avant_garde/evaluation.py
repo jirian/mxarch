@@ -3,15 +3,19 @@ import math
 import torch
 
 
-def token_windows(tokens, context, windows):
+def token_windows(tokens, context, windows, spread=False):
     if context < 2 or windows < 1:
         raise ValueError("context >= 2 and windows >= 1 are required")
     # Disjoint windows; every mode scores the exact same token transitions.
-    available = min(windows, len(tokens) // context)
+    # Default: consecutive from the start of the text. spread: evenly spaced over
+    # the whole text, so a multi-document text is sampled across its documents.
+    full = len(tokens) // context
+    available = min(windows, full)
     if available == 0:
         raise ValueError("Dataset has fewer than one full context window")
-    return [torch.tensor(tokens[i * context:(i + 1) * context], dtype=torch.long)
-            for i in range(available)]
+    starts = ([(i * full // available) * context for i in range(available)] if spread
+              else [i * context for i in range(available)])
+    return [torch.tensor(tokens[s:s + context], dtype=torch.long) for s in starts]
 
 
 def perplexity(model, windows, device):

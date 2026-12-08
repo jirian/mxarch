@@ -23,6 +23,13 @@ def test_windows_and_token_weighted_perplexity():
         token_windows([1], 1, 1)
 
 
+def test_spread_windows_cover_the_text():
+    windows = token_windows(list(range(100)), 10, 3, spread=True)
+    assert [w[0].item() for w in windows] == [0, 30, 60]
+    assert all(len(w) == 10 for w in windows)
+    assert token_windows(list(range(100)), 10, 3)[1][0].item() == 10
+
+
 def test_classification_and_serialization(tmp_path):
     class Identity:
         def __call__(self, pixel_values):

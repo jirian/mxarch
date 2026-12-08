@@ -105,8 +105,9 @@ def gpt2(args):
                         "split": "validation",
                         "revision": args.dataset_revision, "fingerprint": dataset._fingerprint}
     tokens = tokenizer(text, add_special_tokens=False, verbose=False)["input_ids"]
-    windows = token_windows(tokens, args.context, args.windows)
+    windows = token_windows(tokens, args.context, args.windows, spread=args.spread_windows)
     dataset_info["text_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+    dataset_info["spread_windows"] = args.spread_windows
     dataset_info["scored_input_sha256"] = hashlib.sha256(
         torch.stack(windows).numpy().tobytes()).hexdigest()
     runs = []
@@ -250,6 +251,8 @@ def parser():
             sub.add_argument("--dataset-revision", default="main")
             sub.add_argument("--context", type=int, default=128)
             sub.add_argument("--windows", type=int, default=32)
+            sub.add_argument("--spread-windows", action="store_true",
+                             help="Space the windows evenly over the whole text instead of taking them from its start")
         if name == "vit":
             sub.add_argument("--manifest", required=True)
             sub.add_argument("--samples", type=int, default=100)
