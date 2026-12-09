@@ -118,6 +118,15 @@ Task accuracy, Qwen3-8B (`floor-even-5242417/mc.json`, points vs hierarchical):
 - Perplexities, Qwen3-8B spread: FP32 9.283, hierarchical 9.270, nearest
   9.413, trunc 9.201; start windows: even 9.970, floor 9.928 (hierarchical 9.974).
 
+**Cost of a round-half-to-even Avant-Garde.** With RNE the correct choice, (c')
+should be priced against an RNE Operand Transformer. Logic area per block
+transformer at 2.5 ns: two's complement trunc 862.6, nearest 841.6, even 862.6
+um^2 (all in results_tc.tsv); sign-magnitude trunc 385.2 (a pure shift),
+nearest 717.4, even 734.4 (`reg_ot_flat8_sm_even`, added 2026-12-09, exhaustively
+checked over all 128 magnitudes). The transformers are small next to 64 lanes,
+so (c')'s tensor-core area over (a) barely moves: two's complement +5.4% for
+every rounding; sign-magnitude +17.9% (trunc) -> +16.8% (even).
+
 ### Article-level bootstrap (`emulator/scripts/article_bootstrap.py`, `results/article_bootstrap.tsv`)
 
 The Wikipedia text (150 articles, rebuilt locally; text and every scored-window

@@ -46,6 +46,10 @@ module reg_ot_flat8_sm_nearest (input wire clk, input wire [111:0] m_in, input w
   reg_ot_flat8_sm #(`RND_NEAREST) u (.clk(clk), .m_in(m_in), .mu_in(mu_in), .f_out(f_out));
 endmodule
 
+module reg_ot_flat8_sm_even (input wire clk, input wire [111:0] m_in, input wire [7:0] mu_in, output wire [111:0] f_out);
+  reg_ot_flat8_sm #(`RND_EVEN) u (.clk(clk), .m_in(m_in), .mu_in(mu_in), .f_out(f_out));
+endmodule
+
 module reg_ot_wide9_sm (input wire clk, input wire [111:0] m_in, input wire [7:0] mu_in, output reg [127:0] f_out);
   reg [111:0] m; reg [7:0] mu; wire [127:0] f;
   ot_wide9_sm u (.m(m), .mu(mu), .f(f));
