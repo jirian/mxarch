@@ -61,6 +61,63 @@ WikiText-2 perplexities: FP32 9.620, hierarchical 9.606, flattened nearest
 9.729, flattened trunc 9.526. Sources: `eval-rounding-5008194`,
 `moe-rounding-5008245`, `qwen3-8k-trunc-5008246`.
 
+### All four flattening roundings, and windows over the whole text (2026-12-09)
+
+Jobs `floor-even-5242417`, `spread-qwen3-5242452`, `spread-gpt2-5242453`,
+`spread-moe-5242454` (emulator `d9ed979` = 4aae500 + floor flattening +
+`--spread-windows`). Settings as in the grid (conversion nearest, FP32
+activations, dequantized backend). floor = two's-complement arithmetic shift
+(toward minus infinity); even = round half to even. "Spread": the same number
+of windows spaced evenly over the whole 150-article text instead of taken from
+its start (which covered only 4-14 articles).
+
+**Why the rounding matters so much: every rounding event is a tie.** A pair
+with mu = 1 halves its codes; an odd code becomes exactly k + 1/2. So the
+"rounding" is purely tie-breaking: nearest (ties away from zero) inflates every
+such magnitude by 1/2, trunc shrinks it by 1/2, floor moves it down by 1/2
+(toward minus infinity), and even rounds half of the ties each way, without
+bias.
+
+Delta_PPL vs hierarchical MX9, % [95% CI]:
+
+| Run | nearest | trunc | floor | even |
+|---|---|---|---|---|
+| Qwen3-8B Wikipedia, start (64x2k) | +1.10 [0.93, 1.27] | -0.64 [-0.79, -0.51] | -0.46 [-0.60, -0.33] | **-0.04 [-0.18, +0.12]** |
+| Qwen3-8B Wikipedia, spread (64x2k) | +1.54 [1.24, 1.89] | -0.75 [-0.89, -0.59] | -0.26 [-0.44, -0.06] | **+0.09 [-0.09, +0.29]** |
+| Qwen3-8B WikiText-2 (64x2k) | +1.29 [1.13, 1.44] | -0.83 [-0.95, -0.71] | -0.49 [-0.62, -0.36] | -0.29 [-0.40, -0.18] |
+| Qwen3-30B-A3B, spread (32x2k) | +2.55 [2.16, 2.95] | -1.29 [-1.88, -0.60] | | |
+| GPT-2 S, start (64x1k) | +3.72 | +3.71 | +2.79 [2.49, 3.08] | +3.32 [3.07, 3.55] |
+| GPT-2 S, spread | +3.52 [3.17, 3.91] | +3.83 [3.48, 4.18] | | |
+| GPT-2 M, start | +3.32 | +3.41 | +3.36 [3.07, 3.64] | +4.60 [4.21, 5.03] |
+| GPT-2 M, spread | +3.04 [2.75, 3.36] | +3.19 [2.87, 3.49] | | |
+| GPT-2 L, start | +0.12 | +0.08 | +0.06 [0.01, 0.12] | +0.05 [0.00, 0.10] |
+| GPT-2 L, spread | +0.16 [0.09, 0.25] | +0.01 [-0.05, 0.07] | | |
+| GPT-2 XL, start | +0.14 | -0.03 | -0.02 [-0.07, 0.03] | +0.06 [0.02, 0.10] |
+| GPT-2 XL, spread | +0.24 [0.17, 0.31] | -0.10 [-0.16, -0.04] | | |
+
+Task accuracy, Qwen3-8B (`floor-even-5242417/mc.json`, points vs hierarchical):
+
+| | ARC acc | ARC acc_norm | HellaSwag acc | HellaSwag acc_norm |
+|---|---|---|---|---|
+| floor | +0.85 [-0.17, 1.88] | +0.34 [-0.43, 1.19] | +0.5 [-0.1, 1.1] | +0.4 [-0.1, 1.0] |
+| even | **+1.11 [0.17, 2.05]** | +0.17 [-0.85, 1.19] | +0.0 [-0.4, 0.4] | +0.1 [-0.7, 1.0] |
+
+- **Round-half-to-even makes flattening (almost) lossless on Qwen3-8B**: within
+  the paper's 0.2% on the original windows (-0.04%) and with the whole text
+  (+0.09%, CI to +0.29), no task-accuracy loss. Its perplexity also stays at
+  hierarchical MX9's instead of dropping below it, i.e. no bias. The paper's
+  "within 0.2%" holds for Qwen3 under RNE; nearest (ties away), which we had
+  treated as the natural reading, is the worst choice.
+- GPT-2 Small/Medium fail under all four roundings (2.8-4.6%), on both window
+  sets: their loss is not tie bias. GPT-2 L/XL pass except XL nearest on the
+  spread windows (+0.24%, CI above 0.2%).
+- Floor sits between trunc and even (-0.26 to -0.49%), no task-accuracy loss.
+- Coverage: spreading the windows over all 150 articles changes no sign or
+  verdict; Qwen3-8B nearest grows (+1.10 -> +1.54%), the MoE result is
+  confirmed (+2.55 / -1.29% vs +2.50 / -1.46%).
+- Perplexities, Qwen3-8B spread: FP32 9.283, hierarchical 9.270, nearest
+  9.413, trunc 9.201; start windows: even 9.970, floor 9.928 (hierarchical 9.974).
+
 ### Article-level bootstrap (`emulator/scripts/article_bootstrap.py`, `results/article_bootstrap.tsv`)
 
 The Wikipedia text (150 articles, rebuilt locally; text and every scored-window

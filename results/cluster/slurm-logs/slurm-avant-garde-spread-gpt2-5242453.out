@@ -1,0 +1,65 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2 mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2 mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2 mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2 mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2 mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2 mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2 mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2 mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-flat-even.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-medium mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-medium mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-medium-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-medium mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-medium mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-medium-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-medium mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-medium mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-medium-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-medium mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-medium mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-medium-flat-even.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-large mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-large mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-large-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-large mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-large mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-large-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-large mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-large mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-large-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-large mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-large mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-large-flat-even.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-xl mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-xl mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-xl-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-xl mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-xl mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-xl-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-xl mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-xl mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-xl-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+GPT-2 openai-community/gpt2-xl mx9_hierarchical: 64 windows
+GPT-2 openai-community/gpt2-xl mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453/gpt2-xl-flat-even.json
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/spread-gpt2-5242453

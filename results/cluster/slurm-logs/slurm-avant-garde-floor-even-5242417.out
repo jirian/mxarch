@@ -1,0 +1,59 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:08<00:34,  8.64s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:18<00:28,  9.54s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:28<00:19,  9.81s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:37<00:09,  9.34s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:39<00:00,  6.60s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:39<00:00,  7.86s/it]
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 1 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417/check-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:01<00:07,  1.89s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:03<00:05,  1.93s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:05<00:03,  1.96s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:07<00:01,  1.82s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:07<00:00,  1.34s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:07<00:00,  1.59s/it]
+hier {"arc": {"acc": 45.0, "acc_norm": 50.0}, "hellaswag": {"acc": 50.0, "acc_norm": 80.0}}
+flat-floor {"arc": {"acc": 45.0, "acc_norm": 50.0}, "hellaswag": {"acc": 55.0, "acc_norm": 80.0}}
+flat-even {"arc": {"acc": 45.0, "acc_norm": 45.0}, "hellaswag": {"acc": 50.0, "acc_norm": 80.0}}
+hier/arc/acc                              +0.00 [ +0.00,  +0.00] points vs hier
+hier/arc/acc_norm                         +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc                        +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc_norm                   +0.00 [ +0.00,  +0.00] points vs hier
+flat-floor/arc/acc                        +0.00 [ +0.00,  +0.00] points vs hier
+flat-floor/arc/acc_norm                   +0.00 [ +0.00,  +0.00] points vs hier
+flat-floor/hellaswag/acc                  +5.00 [ +0.00, +15.00] points vs hier
+flat-floor/hellaswag/acc_norm             +0.00 [ +0.00,  +0.00] points vs hier
+flat-even/arc/acc                         +0.00 [ +0.00,  +0.00] points vs hier
+flat-even/arc/acc_norm                    -5.00 [-15.00,  +0.00] points vs hier
+flat-even/hellaswag/acc                   +0.00 [ +0.00,  +0.00] points vs hier
+flat-even/hellaswag/acc_norm              +0.00 [ +0.00,  +0.00] points vs hier
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:01<00:07,  1.87s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:03<00:05,  1.96s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:05<00:04,  2.00s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:07<00:01,  1.83s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:07<00:00,  1.31s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:07<00:00,  1.58s/it]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417/qwen3-8b-act-fp32-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:05<00:22,  5.56s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:11<00:17,  5.79s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:17<00:12,  6.00s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:22<00:05,  5.67s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:23<00:00,  3.96s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:23<00:00,  4.77s/it]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417/wikitext-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:05<00:23,  5.76s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:12<00:19,  6.35s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:19<00:13,  6.58s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:24<00:06,  6.08s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:25<00:00,  4.27s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:25<00:00,  5.15s/it]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417/qwen3-8b-act-fp32-flat-even.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  2.26it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:01,  2.31it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:00,  2.33it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:01<00:00,  2.54it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  3.41it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  2.86it/s]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417/wikitext-flat-even.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  2.42it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:01,  2.44it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:00,  2.45it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:01<00:00,  2.67it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  3.55it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  3.00it/s]
+hier {"arc": {"acc": 55.11945392491467, "acc_norm": 56.484641638225256}, "hellaswag": {"acc": 56.1, "acc_norm": 76.5}}
+flat-floor {"arc": {"acc": 55.972696245733786, "acc_norm": 56.8259385665529}, "hellaswag": {"acc": 56.6, "acc_norm": 76.9}}
+flat-even {"arc": {"acc": 56.22866894197952, "acc_norm": 56.65529010238908}, "hellaswag": {"acc": 56.1, "acc_norm": 76.6}}
+hier/arc/acc                              +0.00 [ +0.00,  +0.00] points vs hier
+hier/arc/acc_norm                         +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc                        +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc_norm                   +0.00 [ +0.00,  +0.00] points vs hier
+flat-floor/arc/acc                        +0.85 [ -0.17,  +1.88] points vs hier
+flat-floor/arc/acc_norm                   +0.34 [ -0.43,  +1.19] points vs hier
+flat-floor/hellaswag/acc                  +0.50 [ -0.10,  +1.10] points vs hier
+flat-floor/hellaswag/acc_norm             +0.40 [ -0.10,  +1.00] points vs hier
+flat-even/arc/acc                         +1.11 [ +0.17,  +2.05] points vs hier
+flat-even/arc/acc_norm                    +0.17 [ -0.85,  +1.19] points vs hier
+flat-even/hellaswag/acc                   +0.00 [ -0.40,  +0.40] points vs hier
+flat-even/hellaswag/acc_norm              +0.10 [ -0.70,  +1.00] points vs hier
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/floor-even-5242417
