@@ -1,0 +1,26 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:06<00:42,  6.03s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:13<00:40,  6.82s/it]Loading checkpoint shards:  38%|███▊      | 3/8 [00:20<00:35,  7.05s/it]Loading checkpoint shards:  50%|█████     | 4/8 [00:28<00:28,  7.17s/it]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:36<00:22,  7.45s/it]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:43<00:14,  7.43s/it]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:50<00:07,  7.34s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:52<00:00,  5.70s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:52<00:00,  6.59s/it]
+GPT-2 Qwen/Qwen3-14B mx9_flattened: 1 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987/check-qwen3-14b.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:04,  1.48it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:03,  1.61it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:01<00:02,  1.68it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.77it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:02<00:01,  1.85it/s]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:03<00:01,  1.95it/s]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:03<00:00,  2.20it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:03<00:00,  2.75it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:03<00:00,  2.11it/s]
+GPT-2 Qwen/Qwen3-14B fp32: 64 windows
+GPT-2 Qwen/Qwen3-14B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-14B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987/qwen3-14b-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:05<00:38,  5.46s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:12<00:37,  6.18s/it]Loading checkpoint shards:  38%|███▊      | 3/8 [00:18<00:31,  6.30s/it]Loading checkpoint shards:  50%|█████     | 4/8 [00:25<00:26,  6.59s/it]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:32<00:19,  6.65s/it]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:38<00:13,  6.63s/it]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:45<00:06,  6.64s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:47<00:00,  5.15s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:47<00:00,  5.95s/it]
+GPT-2 Qwen/Qwen3-14B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-14B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987/qwen3-14b-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:05<00:41,  5.96s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:13<00:39,  6.61s/it]Loading checkpoint shards:  38%|███▊      | 3/8 [00:20<00:33,  6.78s/it]Loading checkpoint shards:  50%|█████     | 4/8 [00:28<00:30,  7.57s/it]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:36<00:22,  7.50s/it]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:43<00:14,  7.35s/it]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:50<00:07,  7.26s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:52<00:00,  5.62s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:52<00:00,  6.55s/it]
+GPT-2 Qwen/Qwen3-14B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-14B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987/qwen3-14b-spread-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:05<00:41,  5.98s/it]Loading checkpoint shards:  25%|██▌       | 2/8 [00:13<00:39,  6.66s/it]Loading checkpoint shards:  38%|███▊      | 3/8 [00:20<00:35,  7.10s/it]Loading checkpoint shards:  50%|█████     | 4/8 [00:28<00:28,  7.18s/it]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:35<00:21,  7.13s/it]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:41<00:13,  6.98s/it]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:48<00:06,  6.89s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:50<00:00,  5.44s/it]Loading checkpoint shards: 100%|██████████| 8/8 [00:50<00:00,  6.35s/it]
+GPT-2 Qwen/Qwen3-14B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-14B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987/qwen3-14b-spread-flat-even.json
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/qwen3-14b-5245987

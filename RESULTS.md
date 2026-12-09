@@ -127,6 +127,41 @@ checked over all 128 magnitudes). The transformers are small next to 64 lanes,
 so (c')'s tensor-core area over (a) barely moves: two's complement +5.4% for
 every rounding; sign-magnitude +17.9% (trunc) -> +16.8% (even).
 
+### More models: Qwen3 0.6B-14B, Falcon3-7B, MoE floor/even (2026-12-09)
+
+Runs `sizes-qwen3-5245986`, `qwen3-14b-5245987`, `falcon3-5245989`,
+`moe-even-floor-5245988`, `act-mx9-5246018`; FP32 activations unless noted,
+Wikipedia, context 2048, windows spread over the text (64; MoE 32). Flattened
+vs hierarchical perplexity, %, [95% window bootstrap]:
+
+| Model | nearest | trunc | floor | even |
+|---|---|---|---|---|
+| Qwen3-0.6B | +2.60 | -0.11 [-0.32, 0.11] | +0.66 | +1.80 |
+| Qwen3-1.7B | +4.72 | -3.05 | -0.48 | +1.01 |
+| Qwen3-4B | +1.71 | -0.97 | +0.70 | -0.05 [-0.24, 0.14] |
+| Qwen3-8B | +1.54 | -0.75 | -0.26 | +0.09 [-0.09, 0.29] |
+| Qwen3-14B | +1.16 | -0.53 | +0.11 [-0.01, 0.24] | +0.30 [0.19, 0.43] |
+| Qwen3-30B-A3B (MoE) | +2.55 | -1.29 | -0.02 [-0.22, 0.15] | -0.72 |
+| Falcon3-7B-Base | +0.50 | +0.11 | +1.18 | +0.15 [0.11, 0.20] |
+| Qwen3-8B, MX9 activations (grid windows) | - | - | -0.46 | -0.09 [-0.27, 0.10] |
+
+Hierarchical perplexities: 18.983, 15.420, 12.644, 9.270, 7.776, 7.997, 6.745, 10.087.
+
+- **No rounding is safe on every model.** Even is within 0.2% on 4B, 8B and
+  Falcon3 but +1.0-1.8% on 0.6B/1.7B, +0.30% on 14B and -0.72% on the MoE;
+  floor is the worst choice on Falcon3 (+1.18%) and near-exact on 14B/MoE;
+  trunc moves 1.7B by -3%. Negative values are deviations from exact MX9, not
+  gains. The safe rounding depends on the model, so the paper's single "within
+  0.2%" does not generalize, and an exact design ((c')) removes the choice.
+- Nearest (ties away) is above 0.2% on every model except Falcon3 (+0.50%, still above).
+- MX9 activations do not change the Qwen3-8B floor/even picture.
+
+Task accuracy, Qwen3-0.6B (`mc-models-5246019`, points vs hierarchical, paired
+bootstrap): nearest ARC -0.09 [-1.45, 1.37], HellaSwag -0.80 [-1.70, 0.10]
+(acc_norm -1.50 [-2.70, -0.40]); even ARC +0.85 [-0.51, 2.22], HellaSwag
+-0.80 [-1.70, 0.10] (acc_norm -1.00 [-2.20, 0.20]). Hierarchical: ARC 30.1,
+HellaSwag 37.3. Qwen3-1.7B/4B/Falcon3 pending.
+
 ### Article-level bootstrap (`emulator/scripts/article_bootstrap.py`, `results/article_bootstrap.tsv`)
 
 The Wikipedia text (150 articles, rebuilt locally; text and every scored-window

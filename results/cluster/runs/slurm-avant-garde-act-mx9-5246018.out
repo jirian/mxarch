@@ -1,0 +1,11 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:09<00:37,  9.38s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:20<00:30, 10.31s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:32<00:22, 11.08s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:40<00:09,  9.93s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:42<00:00,  6.97s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:42<00:00,  8.45s/it]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/act-mx9-5246018/qwen3-8b-act-hierarchical-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  2.10it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:01,  2.24it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:00,  2.30it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:01<00:00,  2.53it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  3.38it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:01<00:00,  2.81it/s]
+GPT-2 Qwen/Qwen3-8B mx9_hierarchical: 64 windows
+GPT-2 Qwen/Qwen3-8B mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/act-mx9-5246018/qwen3-8b-act-hierarchical-flat-even.json
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/act-mx9-5246018

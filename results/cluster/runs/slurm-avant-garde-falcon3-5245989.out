@@ -1,0 +1,26 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:10<00:32, 11.00s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:22<00:23, 11.53s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:33<00:11, 11.32s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:35<00:00,  7.28s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:35<00:00,  8.76s/it]
+GPT-2 tiiuae/Falcon3-7B-Base mx9_flattened: 1 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989/check-falcon3-7b.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.94it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.96it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.12it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.62it/s]
+GPT-2 tiiuae/Falcon3-7B-Base fp32: 64 windows
+GPT-2 tiiuae/Falcon3-7B-Base mx9_hierarchical: 64 windows
+GPT-2 tiiuae/Falcon3-7B-Base mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989/falcon3-7b-spread-flat-nearest.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.98it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.99it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.14it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.65it/s]
+GPT-2 tiiuae/Falcon3-7B-Base mx9_hierarchical: 64 windows
+GPT-2 tiiuae/Falcon3-7B-Base mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989/falcon3-7b-spread-flat-trunc.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.99it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.98it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.13it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.64it/s]
+GPT-2 tiiuae/Falcon3-7B-Base mx9_hierarchical: 64 windows
+GPT-2 tiiuae/Falcon3-7B-Base mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989/falcon3-7b-spread-flat-floor.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.69it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.86it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.06it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.51it/s]
+GPT-2 tiiuae/Falcon3-7B-Base mx9_hierarchical: 64 windows
+GPT-2 tiiuae/Falcon3-7B-Base mx9_flattened: 64 windows
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989/falcon3-7b-spread-flat-even.json
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/falcon3-5245989
