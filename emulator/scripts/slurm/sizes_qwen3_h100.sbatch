@@ -4,7 +4,7 @@
 #SBATCH --partition=h100
 #SBATCH --gres=gpu:nvidia_h100:1
 #SBATCH --cpus-per-task=12
-#SBATCH --mem=96G
+#SBATCH --mem=64G
 #SBATCH --time=04:00:00
 #SBATCH --output=/work/cs-471/mixedprecisionarchitects/avant-garde/runs/slurm-%x-%j.out
 

@@ -3,8 +3,8 @@
 #SBATCH --job-name=avant-garde-qwen3-14b
 #SBATCH --partition=h100
 #SBATCH --gres=gpu:nvidia_h100:1
-#SBATCH --cpus-per-task=12
-#SBATCH --mem=96G
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=90G
 #SBATCH --time=05:00:00
 #SBATCH --output=/work/cs-471/mixedprecisionarchitects/avant-garde/runs/slurm-%x-%j.out
 
