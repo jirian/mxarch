@@ -87,8 +87,8 @@ def gpt2(args):
         raise ValueError("--model-dtype other than float32 is a native reference: use --modes fp32")
     if args.device_map is None:
         model = model.to(args.device)
-    if model.config.model_type not in ("gpt2", "qwen3", "qwen3_moe"):
-        raise ValueError("This runner validates GPT-2 and Qwen3 (dense, MoE) models only")
+    if model.config.model_type not in ("gpt2", "qwen3", "qwen3_moe", "llama"):
+        raise ValueError("This runner validates GPT-2, Qwen3 (dense, MoE) and Llama-architecture models only")
     if args.context > model.config.max_position_embeddings:
         raise ValueError("Context exceeds checkpoint positional embedding capacity")
     if args.text_file:

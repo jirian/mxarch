@@ -19,7 +19,7 @@ from .tensor_core import ACCUMULATORS, EXPONENT_POLICIES, figure8_mma
 
 class MX9Inference(TorchDispatchMode):
     CHUNK_ELEMENTS = 1 << 25
-    FAMILIES = ("gpt2", "vit", "qwen3", "qwen3_moe")
+    FAMILIES = ("gpt2", "vit", "qwen3", "qwen3_moe", "llama")
     # Products inside these modules are not tensor-core operand GEMMs (Qwen3's RoPE
     # computes inv_freq @ positions); they stay in FP32 and are not counted.
     FP32_MODULES = re.compile(r"rotary_emb")
@@ -227,7 +227,7 @@ class MX9Inference(TorchDispatchMode):
             # attention-mask construction or the internal steps of GELU/norm.
             module = self.modules.get(self.stack[-1])
             if type(module).__name__ in ("GPT2Block", "GPT2Model", "ViTLayer", "ViTOutput", "ViTEmbeddings",
-                                         "Qwen3DecoderLayer", "Qwen3MoeDecoderLayer"):
+                                         "Qwen3DecoderLayer", "Qwen3MoeDecoderLayer", "LlamaDecoderLayer"):
                 return self._activation(result, "residual_or_position_add")
         return result
 
@@ -243,8 +243,9 @@ class MX9Inference(TorchDispatchMode):
         def post(module, args, output):
             if isinstance(module, (torch.nn.LayerNorm, torch.nn.Embedding)):
                 output = self._activation(output, type(module).__name__)
-            elif type(module).__name__ in ("Qwen3RMSNorm", "Qwen3MoeRMSNorm"):
-                # Qwen3 normalizes hidden states and, per head, queries and keys.
+            elif type(module).__name__ in ("Qwen3RMSNorm", "Qwen3MoeRMSNorm", "LlamaRMSNorm"):
+                # Qwen3 normalizes hidden states and, per head, queries and keys;
+                # Llama-architecture models (e.g. Falcon3) only hidden states.
                 output = self._activation(output, "RMSNorm")
             elif isinstance(module, torch.nn.SiLU) or type(module).__name__ == "SiLUActivation":
                 output = self._activation(output, "silu")
@@ -308,7 +309,13 @@ class MX9Inference(TorchDispatchMode):
         if self.mode != "fp32" and not self.converted_weights:
             raise RuntimeError("No weights were quantized")
         if self.activation_policy == "hierarchical":
-            if family in ("qwen3", "qwen3_moe"):
+            if family == "llama":
+                # Two residual adds and two RMSNorms (input, post-attention) per
+                # layer, one final norm, one SiLU per layer, no position add.
+                required = {"softmax": layers * forwards, "Embedding": forwards,
+                            "RMSNorm": (2 * layers + 1) * forwards, "silu": layers * forwards,
+                            "residual_or_position_add": 2 * layers * forwards}
+            elif family in ("qwen3", "qwen3_moe"):
                 # Two residual adds and four RMSNorms (input, post-attention,
                 # q_norm, k_norm) per layer, one final norm, no position add.
                 required = {"softmax": layers * forwards, "Embedding": forwards,

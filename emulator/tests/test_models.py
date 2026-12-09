@@ -186,6 +186,24 @@ def test_qwen3_coverage_keeps_rotary_in_fp32():
         assert not any("rotary" in key for key in adapter.report()["diagnostics"])
 
 
+def test_llama_coverage_and_boundaries():
+    transformers = pytest.importorskip("transformers")
+    torch.manual_seed(0)
+    config = transformers.LlamaConfig(vocab_size=64, hidden_size=32, intermediate_size=64,
+                                      num_hidden_layers=2, num_attention_heads=4,
+                                      num_key_value_heads=2, max_position_embeddings=64,
+                                      attn_implementation="eager")
+    model = transformers.LlamaForCausalLM(config).eval()
+    ids = torch.randint(0, 64, (2, 16))
+    for mode in ("fp32", "mx9_flattened"):
+        for policy in ("fp32", "hierarchical"):
+            adapter = MX9Inference(model, mode, activation_policy=policy)
+            with adapter.apply():
+                assert torch.isfinite(model(input_ids=ids, use_cache=False).logits).all()
+            adapter.check_coverage(1)
+            assert not any("rotary" in key for key in adapter.report()["coverage"])
+
+
 def test_uncached_weights_match_cached():
     model, inputs = make_model("gpt2")
     outputs = []
