@@ -156,11 +156,31 @@ Hierarchical perplexities: 18.983, 15.420, 12.644, 9.270, 7.776, 7.997, 6.745, 1
 - Nearest (ties away) is above 0.2% on every model except Falcon3 (+0.50%, still above).
 - MX9 activations do not change the Qwen3-8B floor/even picture.
 
-Task accuracy, Qwen3-0.6B (`mc-models-5246019`, points vs hierarchical, paired
-bootstrap): nearest ARC -0.09 [-1.45, 1.37], HellaSwag -0.80 [-1.70, 0.10]
-(acc_norm -1.50 [-2.70, -0.40]); even ARC +0.85 [-0.51, 2.22], HellaSwag
--0.80 [-1.70, 0.10] (acc_norm -1.00 [-2.20, 0.20]). Hierarchical: ARC 30.1,
-HellaSwag 37.3. Qwen3-1.7B/4B/Falcon3 pending.
+Task accuracy (`mc-models-5246019` 0.6B/1.7B, `mc-models-5248043` 4B,
+`mc-models-5248044` Falcon3; ARC-Challenge 1172, HellaSwag 1000; points vs
+hierarchical, paired bootstrap 95%). Bold: interval excludes zero.
+
+| Model | rule | ARC acc | ARC norm | HS acc | HS norm |
+|---|---|---|---|---|---|
+| Qwen3-0.6B | nearest | -0.09 [-1.45, 1.37] | -0.09 [-1.54, 1.45] | -0.80 [-1.70, 0.10] | **-1.50 [-2.70, -0.40]** |
+| | even | +0.85 [-0.51, 2.22] | +0.51 [-0.68, 1.79] | -0.80 [-1.70, 0.10] | -1.00 [-2.20, 0.20] |
+| Qwen3-1.7B | nearest | -0.43 [-1.79, 0.94] | -1.28 [-2.73, 0.17] | -0.70 [-1.60, 0.10] | **-1.30 [-2.50, -0.10]** |
+| | even | +0.68 [-0.77, 2.13] | +0.09 [-1.37, 1.45] | -0.40 [-1.30, 0.40] | +0.30 [-0.60, 1.30] |
+| Qwen3-4B | nearest | -0.77 [-1.79, 0.26] | +0.17 [-0.77, 1.11] | -0.30 [-1.00, 0.40] | **-1.10 [-1.90, -0.30]** |
+| | even | +0.60 [-0.60, 1.79] | +0.34 [-0.68, 1.37] | -0.60 [-1.40, 0.20] | -0.30 [-1.10, 0.50] |
+| Falcon3-7B | nearest | **-1.02 [-1.79, -0.26]** | **-1.11 [-2.05, -0.26]** | **-1.00 [-1.90, -0.20]** | -0.60 [-1.30, 0.10] |
+| | even | +0.26 [-0.68, 1.19] | -0.60 [-1.28, 0.09] | -0.20 [-0.70, 0.30] | +0.20 [-0.40, 0.80] |
+
+Hierarchical (ARC acc/norm, HS acc/norm): 0.6B 30.1/33.8, 37.3/48.2; 1.7B
+39.8/43.0, 45.7/61.5; 4B 50.8/53.8, 52.4/69.9; Falcon3 51.2/55.8, 56.5/77.5.
+
+- **Nearest loses about 1 point on every model** (HellaSwag norm on all three
+  small Qwen3, ARC and HellaSwag on Falcon3; 0.7 HellaSwag on Qwen3-8B).
+- **Even shows no detectable task loss on any of the five models** (0.6B-8B,
+  Falcon3), although its perplexity moves +1.0-1.8% on 0.6B/1.7B. So the
+  perplexity claim (no rule within 0.2% everywhere) stands, but on task
+  accuracy RNE is a credible fix for Avant-Garde; (c')'s case is exactness
+  (no rule to validate per model, perplexity unchanged), not rescued accuracy.
 
 ### Article-level bootstrap (`emulator/scripts/article_bootstrap.py`, `results/article_bootstrap.tsv`)
 

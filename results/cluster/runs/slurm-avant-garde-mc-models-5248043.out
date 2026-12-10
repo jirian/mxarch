@@ -1,0 +1,18 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:12<00:25, 12.77s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:28<00:14, 14.50s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:28<00:00,  8.02s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:28<00:00,  9.60s/it]
+hier {"arc": {"acc": 50.767918088737204, "acc_norm": 53.839590443686006}, "hellaswag": {"acc": 52.4, "acc_norm": 69.9}}
+flat-nearest {"arc": {"acc": 50.0, "acc_norm": 54.01023890784983}, "hellaswag": {"acc": 52.1, "acc_norm": 68.8}}
+flat-even {"arc": {"acc": 51.36518771331058, "acc_norm": 54.18088737201365}, "hellaswag": {"acc": 51.8, "acc_norm": 69.6}}
+hier/arc/acc                              +0.00 [ +0.00,  +0.00] points vs hier
+hier/arc/acc_norm                         +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc                        +0.00 [ +0.00,  +0.00] points vs hier
+hier/hellaswag/acc_norm                   +0.00 [ +0.00,  +0.00] points vs hier
+flat-nearest/arc/acc                      -0.77 [ -1.79,  +0.26] points vs hier
+flat-nearest/arc/acc_norm                 +0.17 [ -0.77,  +1.11] points vs hier
+flat-nearest/hellaswag/acc                -0.30 [ -1.00,  +0.40] points vs hier
+flat-nearest/hellaswag/acc_norm           -1.10 [ -1.90,  -0.30] points vs hier
+flat-even/arc/acc                         +0.60 [ -0.60,  +1.79] points vs hier
+flat-even/arc/acc_norm                    +0.34 [ -0.68,  +1.37] points vs hier
+flat-even/hellaswag/acc                   -0.60 [ -1.40,  +0.20] points vs hier
+flat-even/hellaswag/acc_norm              -0.30 [ -1.10,  +0.50] points vs hier
+Results: /work/cs-471/mixedprecisionarchitects/avant-garde/runs/mc-models-5248043
